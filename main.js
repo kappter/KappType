@@ -1,5 +1,5 @@
-import { spawnWord, updateGame, calculateCorrectChars, calculateWPM, calculateAccuracy } from './gameLogic.js';
-import { populateVocabDropdown, loadVocab } from './dataLoader.js';
+import { spawnWord, updateGame, calculateCorrectChars, calculateWPM, calculateAccuracy } from './gameLogic.js?v=20261228-hints';
+import { populateVocabDropdown, loadVocab, normalizeVocabRows } from './dataLoader.js?v=20261228-hints';
 import { generateCertificate } from './certificate-generator.js';
 
 const defaultVocabData = [
@@ -99,6 +99,33 @@ document.addEventListener('DOMContentLoaded', () => {
   let lives = 3;
   let termsPerWave = 10;
 
+  const hintRow = document.getElementById('wordHintRow');
+  const hintButton = document.getElementById('wordHintButton');
+  const hintText = document.getElementById('wordHintText');
+  let hintWord = null;
+
+  function syncWordHint() {
+    const current = gameActive ? words[0] : null;
+    if (current === hintWord) return;
+    hintWord = current;
+    hintText.textContent = '';
+    hintText.hidden = true;
+    hintButton.textContent = 'Show hint';
+    hintButton.setAttribute('aria-expanded', 'false');
+    hintRow.hidden = !current?.hint;
+  }
+
+  hintButton.addEventListener('click', () => {
+    syncWordHint();
+    if (!hintWord?.hint) return;
+    const showing = hintText.hidden;
+    hintText.textContent = showing ? hintWord.hint : '';
+    hintText.hidden = !showing;
+    hintButton.textContent = showing ? 'Hide hint' : 'Show hint';
+    hintButton.setAttribute('aria-expanded', String(showing));
+    userInput.focus();
+  });
+
   const waveSpeeds = [0.15, 0.2, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6];
 
   function showGameScreen() {
@@ -158,6 +185,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function endGame() {
     console.log('Game ended');
     gameActive = false;
+    syncWordHint();
     sessionEndTime = performance.now();
     userInput.disabled = true;
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
@@ -189,7 +217,7 @@ document.addEventListener('DOMContentLoaded', () => {
       Papa.parse(file, {
         header: true,
         complete: (result) => {
-          const data = result.data.filter(row => row.Term && row.Definition);
+          const data = normalizeVocabRows(result.data);
           console.log(`Loaded ${data.length} terms from custom vocab file`);
           resolve(data);
         },
@@ -533,6 +561,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
     }
 
+    syncWordHint();
     updateStatsDisplay();
     requestAnimationFrame(gameLoop);
   }

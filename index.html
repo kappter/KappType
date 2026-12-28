@@ -49,7 +49,7 @@
 <body class="natural-light">
   <header>
     <h1 class="app-title">KappType</h1>
-    <p style="text-align:center;margin:8px 0"><a href="kappstudy/dictionary-journey/" style="font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px">The Dictionary Journey — live collection</a></p>
+    <nav class="suite-links" aria-label="KappType suite"><a href="kappstudy/">KappStudy</a><a href="KappSight/">KappSight</a><a href="kappstudy/dictionary-journey/">Dictionary Journey</a></nav>
   </header>
 
   <div id="settings">
@@ -109,6 +109,10 @@
 
   <div id="game" class="hidden">
     <canvas id="gameCanvas" width="800" height="400"></canvas>
+    <div id="wordHintRow" class="vocab-hint" hidden>
+      <button id="wordHintButton" type="button" aria-expanded="false" aria-controls="wordHintText">Show hint</button>
+      <span id="wordHintText" aria-live="polite" hidden></span>
+    </div>
   </div>
 
   <div id="stats" class="hidden">
@@ -213,6 +217,6 @@
   </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
-  <script type="module" src="main.js"></script>
+  <script type="module" src="main.js?v=20261228-hints"></script>
 </body>
 </html>
