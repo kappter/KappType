@@ -1,4 +1,18 @@
-# KappSight v1.1.0 — focus and optional text hints
+# KappSight v1.2.0 — direct Focus CSV import
+
+## Import a Focus class report
+
+1. In Focus, open **Print Class Lists**, choose CSV and the desired class/period, and include **Last, First M** and **Profile Photo**. Download the report. The app expects a photo embedded in each row (not a remote URL).
+2. Open KappSight and choose **Focus CSV**. Choose or drop the downloaded CSV. Focus login is not needed after downloading.
+3. Select a class/period if the report contains more than one. Review the practice name (first token of given names plus the printed surname; edit compound given names or preferred names as needed) and optionally add hints. Rows with missing names or unusable images are skipped and flagged.
+4. Start first-letter learning, static, photo choices, falling cards, or mastery review. Shared first/last names remain separate students with independent mastery; falling cards automatically use one active photo when answers collide.
+5. Optionally select **Save class ZIP** for a reusable private photo-map.csv set. Exports include only practice names, optional hints and photo bytes; IDs, grade, school, teacher and other metadata are omitted. Identical full labels must be made distinct before ZIP export because the legacy CSV map intentionally groups identical terms.
+
+The Focus importer never renders HTML from the CSV and never fetches its remote URLs. It accepts embedded JPEG, PNG or WebP with validated signatures and browser decoding. Import data and edits are held in tab memory. Report limit: 50 MB and 2,000 rows; portrait limit: 5 MB. Use local downloads and follow your school/district rules; do not commit or distribute student records without appropriate authorization. The sample and automated tests use fictional names and synthetic hardware illustrations only.
+
+Run parser/export tests: `node tests/focus-csv-import.test.cjs` and UI/session tests: `node tests/focus-import-ui.test.cjs` from the repository root.
+
+## v1.1.0 — focus and optional text hints (previous release)
 
 - The untimed study modes place the portrait, name clue, typing field, optional hint and feedback in one centered card. Score and session controls remain secondary.
 - The CSV header may be `term,photo,aliases,definition` or `term,photo,aliases,definition,hint`. Older four-column sets are unchanged. A nonempty hint is shown on request (Offer hints in quiz/falling/mastery, or directly in first-letter learning). With no authored hint, conventional quiz modes retain the existing letter-pattern hint.
@@ -8,20 +22,20 @@
 
 **Offline, local-only photo study for KappStudy.** KappSight is the third study mode beside Ken Kapptie's Type and Quiz modes: instead of a text definition, the prompt is a photograph. Type the name or object, and KappSight checks it entirely inside your browser tab. It is built first for teachers practicing student names by hand, and it works equally well for technical objects such as the synthetic computer-hardware set included here.
 
-KappSight has **no network code, no accounts, no uploads, no analytics, no remote fonts, no server storage, no cookies or browser storage, and no facial recognition**. Everything it needs — HTML, CSS, JavaScript, fonts, and the built-in synthetic demo — is inside this folder. The only way data leaves the tab is when you explicitly click **Export JSON** or **Print**.
+KappSight has **no network code, no accounts, no uploads, no analytics, no remote fonts, no server storage, no cookies or browser storage, and no facial recognition**. Everything it needs — HTML, CSS, JavaScript, fonts, and the built-in synthetic demo — is inside this folder. The only app-provided ways to retain data are explicit local actions such as **Save class ZIP**, **Export JSON**, or **Print**. When hosted, the browser loads app assets from the host; no student records are included in those asset requests.
 
-- Version: 1.1.0
+- Version: 1.2.0
 - Target: current desktop Chrome, Edge, Firefox, or Safari on macOS; responsive down to phone widths
-- Product artifact: `KappSight-v1.1.0-FOCUS.zip` (fully self-contained; unzip and open)
-- Coordinated suite upgrade: `feature/suite-hints-photo-quiz`. This release contains only app code and synthetic data.
+- Product artifact: `KappSight-v1.2.0-Focus-Import.zip` (fully self-contained; unzip and open)
+- Direct Focus import: `feature/focus-csv-import`. This release contains only app code and synthetic data.
 
 ---
 
 ## 1. Quick start (offline)
 
-1. Unzip `KappSight-v1.1.0-FOCUS.zip`. You get a `KappSight-v1.1.0-FOCUS/` folder.
+1. Unzip `KappSight-v1.2.0-Focus-Import.zip`. You get a `KappSight/` folder.
 2. Turn off Wi-Fi or unplug the network if you want to verify offline behavior.
-3. Open `KappSight-v1.1.0-FOCUS/index.html` by double-clicking it. It runs from `file://` in a normal browser tab; nothing needs to be installed or started.
+3. Open `KappSight/index.html` by double-clicking it. It runs from `file://` in a normal browser tab; nothing needs to be installed or started.
 4. Either click **Try the synthetic demo** (eight embedded hardware photos, zero setup), or:
    - keep **CSV map** selected,
    - click **Choose a local folder**,
@@ -65,13 +79,14 @@ In the source repository (`kappsight/`), the same runtime files sit next to `MAN
 
 ## 3. Importing a photo set
 
-Choose one of three source modes on the setup screen. KappSight always requires an explicit local folder selection through the browser's file picker; it never scans or uploads anything on its own.
+Choose one of four source modes on the setup screen. KappSight requires explicit selection or dropping of local files; it never scans or uploads anything on its own.
 
 | Mode | What it reads | Answer label | Multiple photos per answer |
 | --- | --- | --- | --- |
 | **CSV map** | `photo-map.csv` at the root of the selected folder | `term` column | Repeat the same `term` on several rows |
 | **Subfolders** | Every supported image under a top-level subfolder | Subfolder name | Yes — all photos under that subfolder belong to it |
 | **Filenames** | Every supported image in the selected folder tree | Filename stem | No — each file is its own answer |
+| **Focus CSV** | Focus Print Class Lists CSV with embedded portraits | Editable first and last name | Each roster row is a separate student identity |
 
 Supported formats are JPEG (`.jpg`, `.jpeg`), PNG (`.png`), and WebP (`.webp`). Hidden files/folders (names starting with `.`) and `Thumbs.db` / `desktop.ini` are ignored. Unrelated documents are ignored; unsupported image-like files (`.gif`, `.bmp`, `.tif`, `.heic`, `.avif`, `.svg`, etc.) are reported rather than silently dropped.
 
@@ -136,7 +151,7 @@ An untimed photo quiz with up to four distinct names. Select one, see the answer
 
 This is a **learning** exercise, not a recall test. Choose First name, Last name, or Full answer. Look at the photo and type the one displayed initial. The complete name appears immediately, with the typed initial retained and the cursor still in the answer field. Copy the selected answer while looking at the portrait, then press Enter to check and Enter again to continue. The Reveal button is an alternative to typing the initial. Incomplete or incorrect copying keeps the name on screen so you can fix it; no miss is recorded and the card does not advance. Correct copying counts as assisted practice, not unassisted mastery. Use Static quiz or Mastery drill after you have learned the names.
 
-The original browser evidence below is for v1.0.0. The current v1.1.0 upgrade passes local JavaScript and simulated-DOM tests for the new behavior; the visual layout and actual browser flow still need manual verification.
+The original browser evidence below is for v1.0.0. The v1.1.0 and v1.2.0 upgrades pass JavaScript and simulated-DOM tests. The new Focus workflow still needs live-browser verification; no live-browser test is claimed for v1.2.0.
 
 ### 4.1 Falling cards
 
@@ -145,7 +160,7 @@ Photo cards descend toward a miss line. Type the answer and press Enter (or **Ch
 - Correct answers clear the card immediately and add score.
 - Wrong answers and cards that cross the miss line cost one life; the card is **requeued** so it appears again later in the same run. The correct answer, accepted alternatives, and definition are shown after a miss.
 - The run ends when every answer has been cleared at least once (**Set cleared**), when lives reach 0 (**Out of lives**), or when an optional time limit expires (**Time's up**).
-- **Difficulty** is Level 1–10: each level raises fall speed and shortens spawn spacing by 7.5%. Every 10 correct responses advances a wave (up to wave 10), which also speeds up descent. At level 1 / wave 1 a card takes 24 seconds to cross; up to three cards are on the stage at once.
+- **Difficulty** is Level 1–10: each level raises fall speed and shortens spawn spacing by 7.5%. Every 10 correct responses advances a wave (up to wave 10), which also speeds up descent. At level 1 / wave 1 a card takes 24 seconds to cross; up to three cards are on the stage at once (one at a time when accepted names collide).
 - **Lives** are 1–5 (default 3). **Time limit** is optional, 5–3600 seconds, and applies only to falling cards.
 - **Pause** (button or Esc) freezes the timer and descent and disables input. Switching tabs or hiding the window also pauses automatically.
 - **Mastery** for an answer means its first resolved attempt in the run was correct and unhinted. A card missed and then answered correctly on a later exposure still counts for **coverage** (it was exposed) and is cleared for the run, but it does not earn mastery and stays in the review queue.
@@ -182,7 +197,7 @@ The mastery drill targets the previous session's review queue: answers that were
 
 With **Accept aliases** on (default), every accepted form is valid. With it off, only the canonical term in the selected format is accepted. The canonical form is always listed first in feedback and results.
 
-Before starting, KappSight checks whether two different answers would accept the same text in the selected format. For example, `Maya Chen` and `Maya Patel` collide in First name mode on `Maya`; `Maya Chen` and `Leo Chen` collide in Last name mode on `Chen`. When that happens, Start is disabled and a notice names the colliding text. Switch format, turn aliases off, or edit the set.
+Before starting, KappSight checks whether two different answers would accept the same text in the selected format. For example, `Maya Chen` and `Maya Patel` collide in First name mode on `Maya`; `Maya Chen` and `Leo Chen` collide in Last name mode on `Chen`. When that happens, untimed modes score each displayed photo's separate identity. Falling cards use one active photo at a time, and photo choices deduplicate identical display options. The legacy CSV map still groups identical full terms at import and rejects overlapping full aliases.
 
 ### 5.2 Normalization
 
@@ -323,8 +338,8 @@ Stages `KappSight/` (app, README, sample-data), writes `release/KappSight-offlin
 
 ## 10. Manual Mac acceptance checklist
 
-1. Unzip `KappSight-v1.1.0-FOCUS.zip`; confirm `KappSight/index.html`, `assets/`, and `sample-data/` are present.
-2. Disable Wi-Fi/network. Open `KappSight-v1.1.0-FOCUS/index.html` in Chrome, Safari, or Firefox.
+1. Unzip `KappSight-v1.2.0-Focus-Import.zip`; confirm `KappSight/index.html`, its `assets/`, and `sample-data/` are present.
+2. Disable Wi-Fi/network. Open `KappSight/index.html` in Chrome, Safari, or Firefox.
 3. Click **Choose a local folder**, select `KappSight/sample-data`. Confirm the setup screen reports 8 answers and 8 photos, with no errors.
 4. Start **Falling cards** with the default settings. Confirm all eight hardware photos appear; type `CPU` for the processor, `processor` for another exposure, and the full canonical term for another; confirm blank Enter does nothing and a wrong answer costs a life and reveals the answer.
 5. Press **Esc** (or Pause) mid-descent and confirm both the timer and cards freeze; resume and confirm they continue. Let the timer or lives run out once to see the matching end reason.

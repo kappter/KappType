@@ -4,7 +4,7 @@
 
   var C = window.KappSightCore;
   var KS = (window.KS = window.KS || {});
-  var APP_VERSION = '1.1.0';
+  var APP_VERSION = '1.2.0';
 
   KS.version = APP_VERSION;
   KS.DEFAULT_SETTINGS = {
@@ -26,6 +26,9 @@
     sourceMode: 'csv',
     importing: false,
     dataset: null,
+    focusReport: null,
+    focusClassIndex: 0,
+    importEpoch: 0,
     settings: Object.assign({}, KS.DEFAULT_SETTINGS),
     reviewIds: [],
     session: null,
@@ -192,7 +195,7 @@
     if (!hasSomething) return;
     openModal({
       title: 'Clear this local session?',
-      body: 'This removes the loaded photos, labels, and results from memory. Nothing was saved anywhere else. Export a report first if you need a copy.',
+      body: 'This clears the loaded report, photos, labels, and results from memory. Any files you explicitly downloaded remain on your device.',
       confirmLabel: 'Clear session',
       cancelLabel: 'Keep session',
       danger: true,
@@ -422,6 +425,9 @@
   function clearDataset() {
     revokeDatasetUrls();
     KS.state.dataset = null;
+    KS.state.focusReport = null;
+    KS.state.importEpoch++;
+    KS.state.importing = false;
     KS.state.reviewIds = [];
   }
 
@@ -449,6 +455,7 @@
   }
 
   async function finishImport(result, info) {
+    var epoch = KS.state.importEpoch;
     var errors = result.errors.slice();
     var warnings = result.warnings.slice();
     var answers = result.answers;
@@ -485,6 +492,10 @@
         });
         errors = errors.concat(failures);
       }
+    }
+    if (epoch !== KS.state.importEpoch) {
+      answers.forEach(function (answer) { answer.photos.forEach(function (photo) { if (photo.url) URL.revokeObjectURL(photo.url); }); });
+      return;
     }
     KS.state.dataset = {
       answers: answers,
@@ -527,6 +538,7 @@
     if (typeof KS.abortSession === 'function') KS.abortSession();
     clearDataset();
     KS.state.importing = true;
+    var epoch = KS.state.importEpoch;
     KS.state.lastReport = null;
     KS.renderSetup();
 
@@ -554,12 +566,14 @@
           return;
         }
         var csvText = await manifests[0].blob.text();
+        if (epoch !== KS.state.importEpoch) return;
         result = C.validateCsvImport(entries, csvText);
       } else {
         result = C.validateImport(mode, entries, null);
       }
       await finishImport(result, { sourceName: sourceName, mode: mode });
     } catch (error) {
+      if (epoch !== KS.state.importEpoch) return;
       KS.state.dataset = errorDataset(mode, sourceName, 'KappSight could not read that folder locally: ' + (error && error.message ? error.message : 'unknown error'));
       KS.state.importing = false;
       KS.renderSetup();
@@ -571,6 +585,7 @@
     if (typeof KS.abortSession === 'function') KS.abortSession();
     clearDataset();
     KS.state.importing = true;
+    var epoch = KS.state.importEpoch;
     KS.state.lastReport = null;
     KS.renderSetup();
     try {
@@ -587,10 +602,112 @@
       var result = C.validateCsvImport(entries, demo.csvText);
       await finishImport(result, { sourceName: 'Synthetic hardware demo · 8 photos', mode: 'csv' });
     } catch (error) {
+      if (epoch !== KS.state.importEpoch) return;
       KS.state.dataset = errorDataset('csv', 'Synthetic demo', 'KappSight could not load the built-in demo: ' + (error && error.message ? error.message : 'unknown error'));
       KS.state.importing = false;
       KS.renderSetup();
     }
+  }
+
+
+  /* Focus report import: images are decoded and validated using local blob URLs.
+     Report metadata other than class and practice names is never retained. */
+  async function importFocusCsv(file) {
+    if (!file || KS.state.importing) return;
+    if (typeof KS.abortSession === 'function') KS.abortSession();
+    clearDataset();
+    KS.state.sourceMode = 'focus';
+    KS.state.importing = true;
+    KS.state.lastReport = null;
+    var epoch = KS.state.importEpoch;
+    KS.renderSetup();
+    try {
+      var F = window.KappSightFocus;
+      if (file.size > F.MAX_REPORT) throw new Error('Select a Focus CSV smaller than 50 MB.');
+      var text = await file.text();
+      if (epoch !== KS.state.importEpoch) return;
+      var report = F.parseReport(text);
+      KS.state.focusReport = report;
+      KS.state.settings.answerMode = 'first';
+      KS.state.settings.mode = 'initial';
+      KS.state.settings.count = '';
+      var first = report.groups.findIndex(function (group) { return group.students.length > 0; });
+      await selectFocusClass(first);
+    } catch (error) {
+      if (epoch !== KS.state.importEpoch) return;
+      KS.state.dataset = errorDataset('focus', 'Focus CSV', error.message || 'Unable to read the report.');
+      KS.state.importing = false;
+      KS.renderSetup();
+    }
+  }
+
+  async function selectFocusClass(index) {
+    var report = KS.state.focusReport;
+    if (!report || !report.groups[index]) return;
+    revokeDatasetUrls();
+    KS.state.dataset = null;
+    KS.state.reviewIds = [];
+    KS.state.lastReport = null;
+    KS.state.settings.count = '';
+    if (KS.state.settings.mode === 'mastery') KS.state.settings.mode = 'initial';
+    KS.state.focusClassIndex = index;
+    var epoch = ++KS.state.importEpoch;
+    KS.state.importing = true;
+    KS.renderSetup();
+    var group = report.groups[index], answers = [], warnings = report.warnings.concat(group.warnings);
+    for (var i = 0; i < group.students.length; i++) {
+      var student = group.students[i], photo = student.photo;
+      var blob = new Blob([photo.bytes], { type: photo.mime });
+      var url = URL.createObjectURL(blob);
+      try {
+        await verifyImageUrl(url);
+        answers.push({ id: student.id, term: student.term, aliases: [], definition: '', hint: student.hint,
+          photos: [{ path: 'photos/' + student.id + '.' + photo.extension, blob: blob, url: url }] });
+      } catch (error) {
+        URL.revokeObjectURL(url);
+        warnings.push({ message: 'A portrait for practice name "' + student.term + '" could not be decoded; skipped.' });
+      }
+      if (epoch !== KS.state.importEpoch) {
+        answers.forEach(function (a) { URL.revokeObjectURL(a.photos[0].url); });
+        return;
+      }
+    }
+    var errors = answers.length ? [] : [{ message: 'No usable portraits in this class. Choose another class or export again.' }];
+    KS.state.dataset = { mode: 'focus', sourceName: group.name, answers: answers, errors: errors, warnings: warnings,
+      meta: { sourceMode: 'focus', uniqueAnswers: answers.length, totalPhotos: answers.length } };
+    KS.state.importing = false;
+    KS.renderSetup();
+  }
+
+  function editFocusStudent(id, field, value) {
+    var dataset = KS.state.dataset, report = KS.state.focusReport;
+    if (!dataset || dataset.mode !== 'focus' || !report) return false;
+    var answer = getAnswerById(id), group = report.groups[KS.state.focusClassIndex];
+    var student = group.students.find(function (s) { return s.id === id; });
+    if (!answer || !student || (field !== 'term' && field !== 'hint')) return false;
+    var clean = C.normalizeDisplay(value);
+    if (field === 'term' && (!clean || clean.length > 160)) return false;
+    if (field === 'hint' && clean.length > 1000) return false;
+    answer[field] = student[field] = clean;
+    KS.state.reviewIds = [];
+    KS.state.lastReport = null;
+    return true;
+  }
+
+  function exportFocusClass() {
+    var dataset = KS.state.dataset, report = KS.state.focusReport;
+    if (!datasetReady() || dataset.mode !== 'focus' || !report) return;
+    try {
+      var group = report.groups[KS.state.focusClassIndex];
+      var valid = new Set(dataset.answers.map(function (a) { return a.id; }));
+      var exported = window.KappSightFocus.exportClass(group.name, group.students.filter(function (s) { return valid.has(s.id); }));
+      var url = URL.createObjectURL(new Blob(exported.parts, {type:'application/zip'}));
+      var link = document.createElement('a');
+      link.href = url; link.download = exported.filename;
+      document.body.appendChild(link); link.click(); link.remove();
+      window.setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      toast('Private class ZIP saved locally.', 'info');
+    } catch (error) { toast(error.message || 'Unable to save class ZIP.', 'warn'); }
   }
 
   /* ------------------------------------------------------------------ */
@@ -678,9 +795,7 @@
     var opts = options || {};
     if (typeof KS.abortSession === 'function') KS.abortSession();
     closeModal({ skipResume: true, silent: true });
-    revokeDatasetUrls();
-    KS.state.dataset = null;
-    KS.state.reviewIds = [];
+    clearDataset();
     KS.state.lastReport = null;
     KS.state.session = null;
     KS.state.importing = false;
@@ -688,6 +803,8 @@
     setDisplayOpen(false);
     var input = $('#folderInput');
     if (input) input.value = '';
+    var focusInput = $('#focusInput');
+    if (focusInput) focusInput.value = '';
     setScreen('setup');
     if (opts.toast !== false) toast('Local session cleared. Photos and labels were removed from memory.', 'info');
   }
@@ -735,6 +852,10 @@
   KS.revokeDatasetUrls = revokeDatasetUrls;
   KS.importFolderFiles = importFolderFiles;
   KS.importDemo = importDemo;
+  KS.importFocusCsv = importFocusCsv;
+  KS.selectFocusClass = selectFocusClass;
+  KS.editFocusStudent = editFocusStudent;
+  KS.exportFocusClass = exportFocusClass;
   KS.dataUriToBlob = dataUriToBlob;
   KS.parseSettingsInputs = parseSettingsInputs;
   KS.settingsSnapshot = settingsSnapshot;

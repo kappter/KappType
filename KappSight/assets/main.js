@@ -16,6 +16,15 @@
       });
     }
 
+    var focusInput = KS.$('#focusInput');
+    if (focusInput) {
+      focusInput.addEventListener('change', function () {
+        var file = focusInput.files && focusInput.files[0];
+        focusInput.value = '';
+        if (file) KS.importFocusCsv(file);
+      });
+    }
+
     var clearBtn = KS.$('#clearBtn');
     if (clearBtn) {
       clearBtn.addEventListener('click', function () { KS.openClearConfirm(); });
