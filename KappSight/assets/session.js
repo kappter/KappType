@@ -325,6 +325,7 @@
       inputValue: '',
       feedback: null,
       hintShown: false,
+      initialRevealed: false,
       awaitingNext: false,
       lastOutcome: null,
       targetId: null,
@@ -958,6 +959,7 @@
     s.awaitingNext = false;
     s.feedback = null;
     s.hintShown = false;
+    s.initialRevealed = false;
     s.inputValue = '';
     s.inputKey = '';
     s.lastOutcome = null;
@@ -969,12 +971,50 @@
     return s && s.currentId ? s.stats[s.currentId] : null;
   }
 
+  // First-letter learning: the first correct keystroke unlocks the study label.
+  function initialLetterFor(stat, settings) {
+    return Array.from(C.canonicalForMode(stat.term, settings.answerMode))[0] || '';
+  }
+
+  function initialCopyInstruction(settings) {
+    return 'Copy the ' + (settings.answerMode === 'first' ? 'first name' : settings.answerMode === 'last' ? 'last name' : 'full answer') + ', then press Enter.';
+  }
+
+  function revealInitial(s, stat, focusInput) {
+    if (!s || !stat || s.mode !== 'initial' || s.initialRevealed || s.awaitingNext) return;
+    s.initialRevealed = true;
+    var prompt = KS.$('#initialPrompt');
+    var label = KS.$('#initialPromptLabel');
+    var letter = KS.$('#initialLetter');
+    var button = KS.$('#answerSubmit');
+    var note = KS.$('#inputNote');
+    // Update only the clue so the current input, focus, and caret stay intact.
+    if (prompt) {
+      prompt.classList.add('is-revealed');
+      prompt.setAttribute('aria-label', 'Name revealed: ' + stat.term);
+    }
+    if (label) label.textContent = 'Name revealed';
+    if (letter) letter.textContent = stat.term;
+    if (button) button.textContent = 'Check';
+    if (note) note.textContent = initialCopyInstruction(s.settings);
+    if (focusInput) {
+      var input = KS.$('#answerInput');
+      if (input && !input.disabled) input.focus();
+    }
+  }
+
   function submitStatic() {
     var s = state.session;
     if (!s || s.mode === 'falling' || s.status !== 'running' || s.paused || s.modalPaused || state.modalOpen) return;
     if (s.awaitingNext) { nextStatic(); return; }
     var input = KS.$('#answerInput');
     var raw = input ? input.value.trim() : '';
+    var stat = staticCurrentStat();
+    if (s.mode === 'initial' && !s.initialRevealed) {
+      // The Reveal button / Enter is also an accessible alternative to typing the initial.
+      revealInitial(s, stat, true);
+      return;
+    }
     if (!raw && s.mode !== 'initial') {
       s.inputValue = '';
       s.inputKey = '';
@@ -986,17 +1026,20 @@
       renderPlay();
       return;
     }
-    var stat = staticCurrentStat();
     var answer = KS.getAnswerById(s.currentId);
     var key = C.answerKey(raw, s.settings.caseSensitive);
     var exact = !!key && stat.accepted.some(function (item) { return item.key === key; });
-    // Delay all correctness feedback and typing-score updates until Reveal.
-    if (s.mode === 'initial') {
-      for (var i = 0; i < key.length; i++) {
-        s.typedChars++;
-        var prefix = key.slice(0, i + 1);
-        if (stat.accepted.some(function (item) { return item.key.indexOf(prefix) === 0; })) s.correctChars++;
-      }
+    // Learning, not guessing: leave the revealed answer visible and allow correction.
+    if (s.mode === 'initial' && !exact) {
+      s.inputValue = raw;
+      s.inputKey = key;
+      s.feedback = {
+        type: 'notice',
+        title: 'Keep copying the name',
+        body: initialCopyInstruction(s.settings) + ' No miss is counted.'
+      };
+      renderPlay();
+      return;
     }
     var wasHinted = !!stat.attemptHinted;
     s.inputValue = raw;
@@ -1014,9 +1057,8 @@
     if (s.mode === 'initial') {
       // Reveal the complete canonical label even when practicing first names.
       s.feedback.answer = stat.term;
-      s.feedback.title = exact ? 'Correct — initial shown' : raw ? 'Not quite — answer revealed' : 'Answer revealed';
-      if (exact) s.feedback.body = 'Initial provided. Try unassisted practice for mastery.';
-      else if (!raw) s.feedback.body = 'Revealed without a guess; counted as a miss for review.';
+      s.feedback.title = 'Practiced — name copied';
+      s.feedback.body = 'Name shown as a learning aid. Try a regular quiz later for recall.';
     }
     s.awaitingNext = true;
     if (s.mode === 'mastery') {
@@ -1045,10 +1087,10 @@
     var stat = staticCurrentStat();
     s.inputValue = input.value;
     var key = C.answerKey(input.value, s.settings.caseSensitive);
-    if (s.mode === 'initial') {
-      s.inputKey = key;
-      setInputClasses(input, '');
-      return;
+    if (s.mode === 'initial' && !s.initialRevealed && stat && key) {
+      var typedInitial = Array.from(key)[0];
+      var shownInitial = C.answerKey(initialLetterFor(stat, s.settings), s.settings.caseSensitive);
+      if (typedInitial === shownInitial) revealInitial(s, stat, false);
     }
     var oldKey = s.inputKey || '';
     if (key.length > oldKey.length && stat) {
@@ -1060,6 +1102,7 @@
     }
     s.inputKey = key;
     updateMetricsUI();
+    if (s.mode === 'initial') { setInputClasses(input, ''); return; }
     if (!key) { setInputClasses(input, ''); return; }
     if (!stat) return;
     setInputClasses(input, stat.accepted.some(function (item) { return item.key.indexOf(key) === 0; }) ? 'valid' : 'invalid');
@@ -1253,18 +1296,18 @@
     var titles = {
       falling: 'What is in the photo?',
       static: 'Name what you see.',
-      initial: 'Recall the name.',
+      initial: 'Learn the name.',
       mastery: 'Clear your review set.'
     };
     var helps = {
       falling: 'Type the answer and press Enter. A correct match clears its card; wrong or expired cards cost a life.',
       static: 'Type the answer, then press Enter. Filenames stay hidden.',
-      initial: 'Use the first letter to recall the answer. Type your guess, then reveal.',
+      initial: 'Type the displayed first letter to reveal the whole name. Then copy it while looking at the photo.',
       mastery: 'Cards return until each is answered correctly without a hint.'
     };
     var stat = s.mode === 'falling' ? null : staticCurrentStat();
     var disabled = s.paused || s.status !== 'running' || (s.mode !== 'falling' && s.awaitingNext);
-    var submitLabel = s.mode === 'initial' ? 'Reveal' : 'Check';
+    var submitLabel = s.mode === 'initial' && !s.initialRevealed ? 'Reveal' : 'Check';
     if (s.mode !== 'falling' && s.awaitingNext) {
       if ((s.mode === 'static' || s.mode === 'initial')) submitLabel = s.queue.length <= 1 ? 'See results' : 'Next photo';
       else submitLabel = s.queue.length === 0 ? 'Finish drill' : 'Next card';
@@ -1273,13 +1316,14 @@
     if (s.paused) note = 'Paused — timer and cards are frozen.';
     else if (s.mode === 'falling') note = 'Exact answers clear immediately. Blank checks do not count.';
     else if (s.awaitingNext) note = 'Press Enter or choose the button to continue.';
-    else if (s.mode === 'initial') note = 'Press Enter to reveal. Leaving the answer blank counts as a miss.';
+    else if (s.mode === 'initial') note = s.initialRevealed ? initialCopyInstruction(s.settings) : 'Type the letter shown. The name appears immediately — no Enter needed.';
     else if (s.mode === 'mastery') note = 'A hint or a miss returns the card later.';
     else note = 'Blank answers do not count as an attempt.';
     var initialHtml = '';
     if (s.mode === 'initial' && !s.awaitingNext && stat) {
-      var initial = Array.from(C.canonicalForMode(stat.term, s.settings.answerMode))[0] || '';
-      initialHtml = '<div class="initial-prompt" aria-label="First letter: ' + esc(initial) + '"><span>First letter</span><strong id="initialLetter">' + esc(initial) + '</strong></div>';
+      var initial = initialLetterFor(stat, s.settings);
+      var revealed = s.initialRevealed;
+      initialHtml = '<div class="initial-prompt' + (revealed ? ' is-revealed' : '') + '" id="initialPrompt" aria-live="polite" aria-label="' + esc(revealed ? 'Name revealed: ' + stat.term : 'First letter: ' + initial) + '"><span id="initialPromptLabel">' + (revealed ? 'Name revealed' : 'First letter') + '</span><strong id="initialLetter">' + esc(revealed ? stat.term : initial) + '</strong></div>';
     }
     var hintHtml = s.mode === 'falling' || s.mode === 'initial' ? '' : hintAreaHtml(stat, s.hintShown, disabled);
     var feedbackHtml = s.mode === 'falling' ? '' : feedbackMarkup(s.feedback);

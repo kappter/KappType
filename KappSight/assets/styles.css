@@ -2456,3 +2456,6 @@ body.screen-play .topbar {
 .initial-prompt { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px 17px; margin:4px 0 8px; border:1.5px solid var(--border); border-radius:13px; background:var(--panel-muted); }
 .initial-prompt span { color:var(--muted); font-size:12px; font-weight:600; }
 .initial-prompt strong { display:block; font-family:var(--font-mono); font-size:clamp(36px, 5vw, 58px); font-weight:700; line-height:1; color:var(--accent); }
+
+.initial-prompt.is-revealed { flex-direction:column; align-items:flex-start; gap:7px; }
+.initial-prompt.is-revealed strong { font-size:clamp(25px, 3.4vw, 42px); font-family:inherit; line-height:1.15; overflow-wrap:anywhere; max-width:100%; }

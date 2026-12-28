@@ -4,7 +4,7 @@
 
   var C = window.KappSightCore;
   var KS = (window.KS = window.KS || {});
-  var APP_VERSION = '1.0.1';
+  var APP_VERSION = '1.0.2';
 
   KS.version = APP_VERSION;
   KS.DEFAULT_SETTINGS = {
