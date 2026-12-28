@@ -1,0 +1,9 @@
+term,photo,aliases,definition
+Central Processing Unit,sample-photos/CPU.jpg,CPU|processor|microprocessor,Executes instructions and carries out general-purpose computation.
+Random Access Memory,sample-photos/RAM.jpg,RAM|memory|DIMM,Temporarily holds programs and data that the computer is actively using.
+Motherboard,sample-photos/Motherboard.jpg,motherboard|mainboard|system board,Connects the computer's main components and allows communication among them.
+Graphics Card,sample-photos/Graphics_Card.jpg,GPU|graphics card|video card,A component designed for graphics rendering and other parallel computation.
+Solid State Drive,sample-photos/Solid_State_Drive.jpg,SSD|solid state drive|solid-state drive,A nonvolatile storage device that uses flash memory rather than spinning platters.
+Hard Disk Drive,sample-photos/Hard_Disk_Drive.jpg,HDD|hard drive|hard disk|hard disk drive,A nonvolatile storage device that stores data on rotating magnetic platters.
+Power Supply Unit,sample-photos/Power_Supply_Unit.jpg,PSU|power supply|power supply unit,Converts incoming electrical power into the voltages needed by computer components.
+Ethernet Cable,sample-photos/Ethernet_Cable.jpg,Ethernet|Ethernet cable|network cable|RJ45 cable,A wired networking cable used to connect compatible network devices.

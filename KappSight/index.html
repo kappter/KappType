@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en" data-theme="light" data-style="instrument">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' 'unsafe-inline' file:; img-src 'self' blob: data: file:; font-src 'self' file:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="KappSight is an offline, local-only photo study mode for learning names and technical objects. No uploads, accounts, tracking, or facial recognition.">
+  <title>KappSight — Offline photo study</title>
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="topbar" id="topbar">
+    <div class="brand" aria-label="KappSight, part of KappStudy">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <rect x="4" y="4.5" width="16" height="15" rx="4" stroke="currentColor" stroke-width="1.7"/>
+          <circle cx="12" cy="12" r="3.6" stroke="currentColor" stroke-width="1.7"/>
+          <circle cx="12" cy="12" r="1.05" fill="currentColor"/>
+          <path d="M15.7 8.3l1.2-1.2M8.3 15.7l-1.2 1.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+        </svg>
+      </span>
+      <span class="brand-name">KappSight</span>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-sub">KappStudy</span>
+    </div>
+    <div class="top-context" id="topContext" aria-live="polite"></div>
+    <div class="top-actions">
+      <span class="offline-pill" title="No network requests. Photos, labels, and results stay in this browser tab.">
+        <span class="offline-dot" aria-hidden="true"></span>
+        <span class="pill-label">Offline · local only</span>
+      </span>
+      <button type="button" class="top-btn" id="displayBtn" aria-haspopup="dialog" aria-expanded="false" aria-controls="displayPopover" title="Display preferences">
+        <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10M14 4v6M8 14v6"/><circle cx="14" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>
+        <span class="btn-label">Display</span>
+      </button>
+      <button type="button" class="top-btn top-btn--quiet" id="clearBtn" title="Clear this local session" disabled>
+        <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v6M14 11v6"/></svg>
+        <span class="btn-label">Clear</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="display-popover" id="displayPopover" role="dialog" aria-label="Display preferences" hidden>
+    <div class="display-pop-head">
+      <strong>Display</strong>
+      <span>This tab only</span>
+    </div>
+    <div class="pref-block">
+      <span class="pref-label" id="prefThemeLabel">Theme</span>
+      <div class="pref-seg" role="group" aria-labelledby="prefThemeLabel">
+        <button type="button" data-pref-theme="light">Light</button>
+        <button type="button" data-pref-theme="dark">Dark</button>
+      </div>
+    </div>
+    <div class="pref-block">
+      <span class="pref-label" id="prefStyleLabel">Text &amp; shape style</span>
+      <div class="pref-seg" role="group" aria-labelledby="prefStyleLabel">
+        <button type="button" data-pref-style="instrument">Instrument</button>
+        <button type="button" data-pref-style="soft">Soft</button>
+        <button type="button" data-pref-style="arcade">Arcade</button>
+      </div>
+    </div>
+    <div class="pref-block">
+      <span class="pref-label" id="prefAccentLabel">Accent color</span>
+      <div class="pref-color-row">
+        <input type="color" id="accentPicker" value="#315bea" aria-label="Accent color picker">
+        <div class="pref-swatches" role="group" aria-labelledby="prefAccentLabel">
+          <button type="button" class="pref-swatch" data-accent="#315bea" style="background:#315bea" aria-label="Cobalt accent"></button>
+          <button type="button" class="pref-swatch" data-accent="#277c61" style="background:#277c61" aria-label="Green accent"></button>
+          <button type="button" class="pref-swatch" data-accent="#cf614d" style="background:#cf614d" aria-label="Coral accent"></button>
+          <button type="button" class="pref-swatch" data-accent="#6b4bd8" style="background:#6b4bd8" aria-label="Violet accent"></button>
+        </div>
+      </div>
+    </div>
+    <p class="pref-note">Appearance stays in this tab and resets on reload. <button type="button" class="btn btn-ghost btn-sm" id="resetDisplayBtn" style="height:24px;padding:0 6px;margin-left:4px">Reset display</button></p>
+  </div>
+
+  <main id="screen" class="screen" aria-live="off">
+    <div class="setup-wrap">
+      <div class="loading-row"><span class="spinner" aria-hidden="true"></span><span>Opening KappSight…</span></div>
+    </div>
+  </main>
+
+  <div id="modalRoot"></div>
+  <div id="toastRoot" class="toast-root" aria-live="polite" aria-atomic="true"></div>
+
+  <input type="file" id="folderInput" webkitdirectory directory multiple hidden>
+
+  <noscript>
+    <div style="padding:24px;font-family:sans-serif">KappSight needs JavaScript enabled to read a local photo folder and run study sessions. It never sends data over the network.</div>
+  </noscript>
+
+  <script src="assets/core.js"></script>
+  <script src="assets/demo-data.js"></script>
+  <script src="assets/shared.js"></script>
+  <script src="assets/setup.js"></script>
+  <script src="assets/session.js"></script>
+  <script src="assets/results.js"></script>
+  <script src="assets/main.js"></script>
+</body>
+</html>
