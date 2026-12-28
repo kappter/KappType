@@ -16,6 +16,13 @@
       });
     }
 
+    var embeddedInput = KS.$('#embeddedInput');
+    if (embeddedInput) embeddedInput.addEventListener('change', function() {
+      var file = embeddedInput.files && embeddedInput.files[0];
+      embeddedInput.value = '';
+      if (file) KS.importEmbeddedCsv(file);
+    });
+
     var focusInput = KS.$('#focusInput');
     if (focusInput) {
       focusInput.addEventListener('change', function () {
@@ -47,6 +54,8 @@
     });
 
     KS.setScreen('setup', { scroll: false });
+    var setId = new URLSearchParams(window.location.search).get('set');
+    if (setId && !KS.loadPublicSet(setId)) KS.toast('That public photo set is not listed.', 'warn');
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

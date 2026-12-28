@@ -12,21 +12,27 @@
     csv: '<strong>CSV map</strong> — select the folder that directly contains photo-map.csv. Required header: term, photo, aliases, definition. Optional fifth column: hint.',
     folders: '<strong>Subfolders</strong> — each subfolder is one answer. Put one or more photos inside; multiple photos rotate for the same answer.',
     filenames: '<strong>Filenames</strong> — each image filename is its own answer. Underscores become spaces.',
+    embedded: '<strong>Photo CSV</strong> — a single file with image bytes, names, definitions, aliases and hints. Works completely locally.',
     focus: '<strong>Focus CSV</strong> — choose or drop the report from Print Class Lists. Embedded portraits and names are read directly in this tab.'
   };
 
-  var SOURCE_LABELS = { csv: 'CSV map', folders: 'Subfolders', filenames: 'Filenames', focus: 'Focus CSV' };
+  var SOURCE_LABELS = { csv: 'CSV map', folders: 'Subfolders', filenames: 'Filenames', focus: 'Focus CSV', embedded: 'Photo CSV' };
 
   function sourceTabsHtml() {
     return '<div class="source-tabs" role="tablist" aria-label="Import method">' +
       '<button type="button" role="tab" class="source-tab' + (state.sourceMode === 'csv' ? ' is-active' : '') + '" aria-selected="' + (state.sourceMode === 'csv') + '" data-source-mode="csv">CSV map</button>' +
       '<button type="button" role="tab" class="source-tab' + (state.sourceMode === 'folders' ? ' is-active' : '') + '" aria-selected="' + (state.sourceMode === 'folders') + '" data-source-mode="folders">Subfolders</button>' +
       '<button type="button" role="tab" class="source-tab' + (state.sourceMode === 'filenames' ? ' is-active' : '') + '" aria-selected="' + (state.sourceMode === 'filenames') + '" data-source-mode="filenames">Filenames</button>' +
+      '<button type="button" role="tab" class="source-tab' + (state.sourceMode === 'embedded' ? ' is-active' : '') + '" aria-selected="' + (state.sourceMode === 'embedded') + '" data-source-mode="embedded">Photo CSV</button>' +
       '<button type="button" role="tab" class="source-tab' + (state.sourceMode === 'focus' ? ' is-active' : '') + '" aria-selected="' + (state.sourceMode === 'focus') + '" data-source-mode="focus">Focus CSV</button>' +
       '</div>';
   }
 
   function pickerHtml() {
+    if (state.sourceMode === 'embedded') {
+      return '<button type="button" class="folder-drop embedded-drop" data-action="choose-embedded">' +
+        '<span class="folder-drop-icon">' + icon('image','icon--lg') + '</span><span class="folder-drop-copy"><strong>Choose or drop a photo CSV</strong><span>Single file · embedded images · stays on this device</span></span></button>';
+    }
     if (state.sourceMode === 'focus') {
       return '<button type="button" class="folder-drop focus-drop" data-action="choose-focus">' +
         '<span class="folder-drop-icon">' + icon('image', 'icon--lg') + '</span>' +
@@ -53,6 +59,8 @@
       body = '<p>Select a folder whose immediate subfolders are the answers. Underscores in folder names become spaces.</p>' +
         '<code>Class_8A/\n  Maya_Chen/\n    close.jpg\n    smiling.png\n  Liam_Patel/\n    portrait.webp</code>' +
         '<p>All supported photos under one subfolder belong to that answer. Each time the answer appears, the next photo rotates in; the answer still counts once for coverage and mastery.</p>';
+    } else if (state.sourceMode === 'embedded') {
+      body = '<p>Use the exact headers: <code>term,photo,aliases,definition,hint</code>. The photo field contains the complete quoted JPEG, PNG or WebP base64 data URL. Repeat a term with a different photo to rotate images.</p><p>50 MB max; no remote URLs or uploads.</p>';
     } else if (state.sourceMode === 'focus') {
       body = '<p>In Focus, open Print Class Lists. Choose CSV, the desired period and rotation day, and include Last, First M and Profile Photo. Include future active students only when appropriate.</p>' +
         '<p>Import the downloaded CSV without signing into Focus again. Review practice names; by default middle names are omitted. No remote photo links are fetched. Only export or share a class ZIP with school/district authorization.</p>';
@@ -116,7 +124,8 @@
         statusChip +
       '</div>' +
       '<div class="dataset-actions">' +
-        '<button type="button" class="btn btn-ghost btn-sm" data-action="' + (dataset.mode === 'focus' ? 'choose-focus' : 'choose-folder') + '">' + icon('folder', 'icon--sm') + (dataset.mode === 'focus' ? 'Choose another CSV' : 'Choose another folder') + '</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-action="' + (dataset.mode === 'embedded' ? 'choose-embedded' : dataset.mode === 'focus' ? 'choose-focus' : 'choose-folder') + '">' + icon('folder', 'icon--sm') + (dataset.mode === 'embedded' || dataset.mode === 'focus' ? 'Choose another CSV' : 'Choose another folder') + '</button>' +
+        (dataset.publicId ? '<button type="button" class="btn btn-ghost btn-sm" data-action="download-set" data-set-id="' + esc(dataset.publicId) + '">Download CSV</button>' : '') +
         '<button type="button" class="btn btn-ghost btn-sm" data-action="load-demo">' + icon('rotate', 'icon--sm') + 'Use synthetic demo</button>' +
         '<span class="spacer"></span>' +
         '<button type="button" class="btn btn-ghost btn-sm btn-danger" data-action="clear-dataset">' + icon('trash', 'icon--sm') + 'Clear set</button>' +
@@ -162,16 +171,31 @@
     return pickerHtml();
   }
 
+  function publicLibraryHtml() {
+    var sets = typeof KS.publicSets === 'function' ? KS.publicSets() : [];
+    return '<div class="public-library"><h3>Public photo sets</h3><p class="setting-help">Share these curated sets by link. Imported class rosters and private files are never published.</p>' +
+      '<div class="public-set-list">' + sets.map(function(set) {
+        return '<div class="public-set"><div><a href="?set=' + encodeURIComponent(set.id) + '" target="_blank" rel="noopener">' + esc(set.label) + '</a><small>' + esc(set.count + ' images · ' + set.description) + '</small></div><button class="btn btn-ghost btn-sm" type="button" data-action="load-public" data-set-id="' + esc(set.id) + '">Study</button><button class="btn btn-ghost btn-sm" type="button" data-action="download-set" data-set-id="' + esc(set.id) + '">CSV</button></div>';
+      }).join('') + '</div>' +
+      '<details class="format-help" id="aiSetCreator"><summary>Create a set with AI</summary><div class="format-help-body ai-set-builder">' +
+      '<label class="field-label" for="aiTopic">Topic</label><input class="text-input" id="aiTopic" maxlength="200" placeholder="e.g. Audio recording equipment">' +
+      '<label class="field-label" for="aiCount">Number of images</label><input class="text-input" id="aiCount" type="number" min="4" max="40" value="16">' +
+      '<button type="button" class="btn btn-secondary" data-action="generate-ai-prompt">Generate prompt</button>' +
+      '<textarea class="text-input" id="aiPrompt" readonly rows="6" hidden aria-label="Generated AI prompt"></textarea>' +
+      '<button type="button" id="copyAiPrompt" class="btn btn-ghost" data-action="copy-ai-prompt" hidden>Copy prompt</button>' +
+      '<p class="setting-help">Paste the prompt into an AI tool that can create real image files and downloadable CSVs. Import the result through Photo CSV. Nothing is sent from KappSight.</p></div></details></div>';
+  }
+
   function sourceCardHtml() {
     return '<section class="card" aria-labelledby="sourceCardTitle">' +
       '<div class="card-head">' +
         '<span class="step-badge">01</span>' +
-        '<div><h2 id="sourceCardTitle">Choose a photo set</h2><p>Read a local folder or Focus CSV. Nothing is uploaded or saved automatically.</p></div>' +
+        '<div><h2 id="sourceCardTitle">Choose a photo set</h2><p>Choose a public study set or import your own photos. Nothing is uploaded or saved automatically.</p></div>' +
       '</div>' +
       sourceTabsHtml() +
       '<p class="source-hint" id="sourceHint">' + SOURCE_HINTS[state.sourceMode] + '</p>' +
       '<div id="sourceBody">' + sourceBodyHtml() + '</div>' +
-      formatHelpHtml() +
+      formatHelpHtml() + publicLibraryHtml() +
     '</section>';
   }
 
@@ -304,7 +328,7 @@
           '<div>' +
             '<span class="eyebrow eyebrow--accent">KappStudy · Photo mode</span>' +
             '<h1>Learn what you <em>see.</em></h1>' +
-            '<p class="setup-lede">Photo-first practice for student names, hardware, parts, or anything you can photograph. Pick a local folder or Focus CSV, set the rules, and study. No uploads, accounts, or tracking.</p>' +
+            '<p class="setup-lede">Photo-first practice for student names, hardware, parts, or anything you can photograph. Choose a public set, local folder, or embedded CSV, set the rules, and study. No uploads, accounts, or tracking.</p>' +
           '</div>' +
           KS.introStageHtml() +
         '</section>' +
@@ -476,7 +500,27 @@
       }
 
       var action = target.dataset.action;
-      if (action === 'choose-focus') {
+      if (action === 'choose-embedded') {
+        var embeddedInput = KS.$('#embeddedInput');
+        if (embeddedInput) embeddedInput.click();
+      } else if (action === 'load-public') {
+        var setId = target.dataset.setId;
+        if (state.dataset) KS.openModal({title:'Replace this photo set?',body:'The current set and its review results will be cleared from memory.',confirmLabel:'Load public set',cancelLabel:'Keep current set',onConfirm:function(){KS.loadPublicSet(setId);}});
+        else KS.loadPublicSet(setId);
+      } else if (action === 'download-set') {
+        KS.downloadPublicSet(target.dataset.setId);
+      } else if (action === 'generate-ai-prompt') {
+        var topic = KS.$('#aiTopic'), count = KS.$('#aiCount'), output = KS.$('#aiPrompt');
+        if (!topic.value.trim()) { KS.toast('Enter a topic first.', 'warn'); topic.focus(); return; }
+        output.value = window.KappSightEmbedded.prompt(topic.value,count.value);
+        output.hidden = false;
+        KS.$('#copyAiPrompt').hidden = false;
+        output.focus(); output.select();
+      } else if (action === 'copy-ai-prompt') {
+        var text = KS.$('#aiPrompt');
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text.value).then(function(){KS.toast('Prompt copied.', 'info');}).catch(function(){text.focus();text.select();KS.toast('Press Copy to copy the selected prompt.', 'info');});
+        else { text.focus(); text.select(); KS.toast('Press Copy to copy the selected prompt.', 'info'); }
+      } else if (action === 'choose-focus') {
         var focusInput = KS.$('#focusInput');
         if (focusInput) focusInput.click();
       } else if (action === 'export-focus') {
@@ -485,7 +529,7 @@
         var input = KS.$('#folderInput');
         if (input) input.click();
       } else if (action === 'load-demo') {
-        if (state.sourceMode === 'focus') state.sourceMode = 'csv';
+        if (state.sourceMode !== 'csv') state.sourceMode = 'csv';
         KS.importDemo();
       } else if (action === 'clear-dataset') {
         if (!state.dataset) return;
@@ -525,14 +569,16 @@
       }
     };
     screen.ondragover = function (event) {
-      if (state.sourceMode === 'focus' && event.target.closest('.focus-drop')) event.preventDefault();
+      if ((state.sourceMode === 'focus' && event.target.closest('.focus-drop')) || (state.sourceMode === 'embedded' && event.target.closest('.embedded-drop'))) event.preventDefault();
     };
     screen.ondrop = function (event) {
-      if (state.sourceMode !== 'focus' || !event.target.closest('.focus-drop')) return;
+      var isFocus = state.sourceMode === 'focus' && event.target.closest('.focus-drop');
+      var isEmbedded = state.sourceMode === 'embedded' && event.target.closest('.embedded-drop');
+      if (!isFocus && !isEmbedded) return;
       event.preventDefault();
       var files = event.dataTransfer && event.dataTransfer.files;
-      if (files && files.length === 1) KS.importFocusCsv(files[0]);
-      else KS.toast('Choose one Focus CSV report.', 'warn');
+      if (files && files.length === 1) isFocus ? KS.importFocusCsv(files[0]) : KS.importEmbeddedCsv(files[0]);
+      else KS.toast('Choose one CSV file.', 'warn');
     };
 
     screen.oninput = function (event) {

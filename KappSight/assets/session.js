@@ -255,7 +255,7 @@
         answerMode: s.settings.answerMode,
         answerModeLabel: KS.answerModeLabel(s.settings.answerMode),
         acceptAliases: s.settings.acceptAliases,
-        hintsEnabled: s.mode === 'initial' || s.settings.hints,
+        hintsEnabled: s.mode === 'initial' || s.mode === 'static' || s.mode === 'mastery' || s.settings.hints,
         caseSensitive: s.settings.caseSensitive,
         randomize: s.settings.randomize,
         level: s.level,
@@ -334,6 +334,7 @@
       inputValue: '',
       feedback: null,
       hintShown: false,
+      letterReveal: 0,
       initialRevealed: false,
       choiceOptions: [],
       choiceSelected: null,
@@ -421,6 +422,29 @@
         ? '<div class="hint-text">' + esc(supplied) + '</div><div class="hint-meta">Text hint · assisted practice</div>'
         : '<div class="hint-pattern">' + esc(masked.pattern) + '</div><div class="hint-meta">' + masked.words + ' word' + (masked.words === 1 ? '' : 's') + ' · ' + masked.letters + ' letter' + (masked.letters === 1 ? '' : 's') + ' · this attempt will not earn mastery</div>') +
       '</div>';
+  }
+
+  function letterHelpHtml(s, stat, disabled) {
+    if (!stat || (s.mode !== 'static' && s.mode !== 'mastery')) return '';
+    var letters = Array.from(C.canonicalForMode(stat.term,s.settings.answerMode));
+    var count = s.letterReveal || 0;
+    var pattern = letters.map(function(ch,i) { return i < count || /\s/.test(ch) ? ch : '•'; }).join('');
+    return '<div class="next-letter-help"><button type="button" class="hint-btn" data-action="next-letter"' + (disabled || count >= letters.length ? ' disabled' : '') + '>Next letter</button>' +
+      (count ? '<span class="letter-progress" aria-live="polite">' + esc(pattern) + '</span><small>Assisted · review again</small>' : '<small>Need a little help?</small>') + '</div>';
+  }
+  function handleNextLetter() {
+    var s = state.session, stat = staticCurrentStat();
+    if (!s || !stat || s.status !== 'running' || s.paused || s.modalPaused || state.modalOpen || s.awaitingNext || (s.mode !== 'static' && s.mode !== 'mastery')) return;
+    var chars = Array.from(C.canonicalForMode(stat.term,s.settings.answerMode));
+    var typed = Array.from(C.answerKey(s.inputValue,s.settings.caseSensitive));
+    var key = C.answerKey(chars.join(''),s.settings.caseSensitive);
+    var prefix = key.indexOf(typed.join('')) === 0 ? typed.length : 0;
+    var n = Math.max(s.letterReveal || 0, prefix);
+    while(n < chars.length && /\s/.test(chars[n])) n++;
+    if (n >= chars.length) return;
+    s.letterReveal = n + 1;
+    stat.attemptHinted = true; stat.hintUsed = true;
+    renderPlay();
   }
 
   function hintAreaHtml(stat, hinted, disabled) {
@@ -1029,6 +1053,7 @@
     s.awaitingNext = false;
     s.feedback = null;
     s.hintShown = false;
+    s.letterReveal = 0;
     s.initialRevealed = false;
     s.choiceSelected = null;
     s.choiceOptions = s.mode === 'choice' ? photoChoiceOptions(s, stat) : [];
@@ -1418,7 +1443,7 @@
       var revealed = s.initialRevealed;
       initialHtml = '<div class="initial-prompt' + (revealed ? ' is-revealed' : '') + '" id="initialPrompt" aria-live="polite" aria-label="' + esc(revealed ? 'Name revealed: ' + stat.term : 'First letter: ' + initial) + '"><span id="initialPromptLabel">' + (revealed ? 'Name revealed' : 'First letter') + '</span><strong id="initialLetter">' + esc(revealed ? stat.term : initial) + '</strong></div>';
     }
-    var hintHtml = s.mode === 'falling' ? '' : hintAreaHtml(stat, s.hintShown, disabled);
+    var hintHtml = s.mode === 'falling' ? '' : letterHelpHtml(s, stat, disabled) + hintAreaHtml(stat, s.hintShown, disabled);
     var feedbackHtml = s.mode === 'falling' ? '' : feedbackMarkup(s.feedback);
     return '<section class="answer-content" aria-label="Answer and feedback">' +
       '<div class="panel-head"><div><span class="eyebrow">' + esc(KS.modeLabel(s.mode)) + ' · ' + esc(KS.answerModeLabel(s.settings.answerMode)) + '</span>' +
@@ -1517,6 +1542,7 @@
       if (action === 'resume') { togglePause(); return; }
       if (action === 'end') { openEndConfirm(); return; }
       if (action === 'hint') { handleHintClick(); return; }
+      if (action === 'next-letter') { handleNextLetter(); return; }
       if (action === 'choice') { handleChoice(Number(target.dataset.choiceIndex)); return; }
     };
 

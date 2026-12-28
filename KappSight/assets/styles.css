@@ -2520,3 +2520,20 @@ body.screen-play .topbar {
   .source-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .focus-answer-list { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Public photo sets and progressive recall assistance. */
+.public-library{margin-top:1.25rem;padding-top:1rem;border-top:1px solid var(--border)}
+.public-library h3{font-size:1rem;margin:0 0 .25rem}
+.public-set-list{display:grid;gap:.5rem;margin:.75rem 0}
+.public-set{display:flex;gap:.4rem;align-items:center;padding:.6rem;border:1px solid var(--border);border-radius:10px;flex-wrap:wrap}
+.public-set>div{flex:1;min-width:9rem}
+.public-set a{font-weight:650;color:var(--accent)}
+.public-set small{display:block;font-size:.75rem;opacity:.8;margin-top:.2rem}
+.ai-set-builder{display:grid;gap:.5rem}
+.ai-set-builder textarea{width:100%;height:auto;min-height:7rem;resize:vertical;font:inherit}
+.ai-set-builder [hidden]{display:none!important}
+.next-letter-help{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap;margin:.6rem 0}
+.next-letter-help small{font-size:.78rem;opacity:.8}
+.letter-progress{font-family:monospace;font-weight:650;font-size:1.15rem;letter-spacing:.08em;overflow-wrap:anywhere}
+
+@media (min-width: 800px){.source-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}}

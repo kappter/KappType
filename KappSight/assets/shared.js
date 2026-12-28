@@ -4,7 +4,7 @@
 
   var C = window.KappSightCore;
   var KS = (window.KS = window.KS || {});
-  var APP_VERSION = '1.2.0';
+  var APP_VERSION = '1.3.0';
 
   KS.version = APP_VERSION;
   KS.DEFAULT_SETTINGS = {
@@ -503,7 +503,7 @@
       warnings: warnings,
       meta: result.meta || { sourceMode: info.mode, uniqueAnswers: answers.length, totalPhotos: 0 },
       sourceName: info.sourceName || 'Selected folder',
-      mode: info.mode
+      mode: info.mode, publicId: info.publicId || null
     };
     KS.state.reviewIds = [];
     KS.state.lastReport = null;
@@ -580,7 +580,7 @@
     }
   }
 
-  async function importDemo() {
+  async function importDemo(publicId) {
     if (KS.state.importing) return;
     if (typeof KS.abortSession === 'function') KS.abortSession();
     clearDataset();
@@ -600,7 +600,7 @@
         return { path: path, name: C.basename(path), blob: dataUriToBlob(demo.files[path]) };
       });
       var result = C.validateCsvImport(entries, demo.csvText);
-      await finishImport(result, { sourceName: 'Synthetic hardware demo · 8 photos', mode: 'csv' });
+      await finishImport(result, { sourceName: 'Synthetic hardware demo · 8 photos', mode: 'csv', publicId: publicId || null });
     } catch (error) {
       if (epoch !== KS.state.importEpoch) return;
       KS.state.dataset = errorDataset('csv', 'Synthetic demo', 'KappSight could not load the built-in demo: ' + (error && error.message ? error.message : 'unknown error'));
@@ -609,6 +609,69 @@
     }
   }
 
+
+  /* Embedded photo CSVs: same byte-validation path as Focus; only local file reads. */
+  async function importEmbeddedCsv(file, label, publicId) {
+    if (!file || KS.state.importing) return;
+    if (typeof KS.abortSession === 'function') KS.abortSession();
+    clearDataset();
+    KS.state.sourceMode = 'embedded';
+    KS.state.importing = true;
+    KS.state.settings.answerMode = 'full';
+    KS.state.settings.mode = 'choice';
+    KS.state.settings.count = '';
+    KS.state.lastReport = null;
+    var epoch = KS.state.importEpoch;
+    var name = label || file.name || 'Photo CSV';
+    KS.renderSetup();
+    try {
+      var E = window.KappSightEmbedded;
+      if (typeof file !== 'string' && file.size > E.MAX_BYTES) throw new Error('Choose a photo CSV smaller than 50 MB.');
+      var csvText = typeof file === 'string' ? file : await file.text();
+      if (epoch !== KS.state.importEpoch) return;
+      var result = E.parse(csvText);
+      await finishImport(result, {sourceName:name, mode:'embedded', publicId:publicId || null});
+    } catch(error) {
+      if (epoch !== KS.state.importEpoch) return;
+      KS.state.dataset = errorDataset('embedded', name, error.message || 'Invalid photo CSV.');
+      KS.state.importing = false;
+      KS.renderSetup();
+    }
+  }
+
+  function publicSets() { return window.KAPPSIGHT_PUBLIC_SETS || []; }
+  function getPublicSet(id) { return publicSets().find(function(s) { return s.id === id; }); }
+  function loadPublicSet(id) {
+    var set = getPublicSet(id);
+    if (!set) return false;
+    if (set.demo) {
+      KS.state.sourceMode = 'csv';
+      KS.state.settings.answerMode = 'full';
+      KS.state.settings.mode = 'choice';
+      KS.state.settings.count = '';
+      return importDemo(set.id);
+    }
+    return importEmbeddedCsv(set.csvText, set.label, set.id);
+  }
+  function downloadPublicSet(id) {
+    var set = getPublicSet(id);
+    if (!set) return;
+    var csv = set.csvText;
+    if (set.demo) {
+      var demo = window.KAPPSIGHT_DEMO;
+      var rows = C.parseCsv(demo.csvText).rows;
+      csv = rows.map(function(r,i) {
+        return r.cells.map(function(v,j) {
+          if (i && j === 1) v = demo.files[v];
+          return '"' + String(v || '').replace(/"/g,'""') + '"';
+        }).join(',');
+      }).join('\r\n');
+    }
+    var url = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
+    var a = document.createElement('a');
+    a.href=url; a.download=id+'.csv'; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function(){ URL.revokeObjectURL(url); },1000);
+  }
 
   /* Focus report import: images are decoded and validated using local blob URLs.
      Report metadata other than class and practice names is never retained. */
@@ -853,6 +916,10 @@
   KS.importFolderFiles = importFolderFiles;
   KS.importDemo = importDemo;
   KS.importFocusCsv = importFocusCsv;
+  KS.importEmbeddedCsv = importEmbeddedCsv;
+  KS.publicSets = publicSets;
+  KS.loadPublicSet = loadPublicSet;
+  KS.downloadPublicSet = downloadPublicSet;
   KS.selectFocusClass = selectFocusClass;
   KS.editFocusStudent = editFocusStudent;
   KS.exportFocusClass = exportFocusClass;
