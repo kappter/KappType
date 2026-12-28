@@ -1,3 +1,11 @@
+// Optional hints share a case-insensitive CSV header across the suite.
+export function normalizeVocabRows(rows) {
+  return (rows || []).map(row => {
+    const fields = Object.fromEntries(Object.entries(row || {}).map(([key, value]) => [key.replace(/^﻿/, '').trim().toLowerCase(), value]));
+    return { Term: String(fields.term ?? '').trim(), Definition: String(fields.definition ?? '').trim(), Hint: String(fields.hint ?? fields.hint_text ?? fields['hint text'] ?? '').trim() };
+  }).filter(row => row.Term && row.Definition);
+}
+
 export async function populateVocabDropdown(vocabSelect, amalgamateSelect) {
   console.log('populateVocabDropdown started');
 
@@ -76,7 +84,7 @@ export async function loadVocab(vocabUrl, isAmalgamate, vocabData, amalgamateVoc
               return;
             }
 
-            vocab = results.data.filter(row => row.Term && row.Definition);
+            vocab = normalizeVocabRows(results.data);
             setName = vocabUrl.split('/').pop().replace('.csv', '');
             console.log(`Loaded ${vocab.length} terms from ${vocabUrl}`);
 

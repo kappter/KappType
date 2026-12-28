@@ -51,12 +51,15 @@ export function spawnWord(ctx, vocabData, amalgamateVocab, promptType, caseSensi
   const primaryTyped = promptType === 'definition' ? primaryWordData.Term : primaryWordData.Definition;
   const primaryPrompt = promptType === 'definition' ? primaryWordData.Definition : primaryWordData.Term;
   let typedInput, prompt;
+  let hint = String(primaryWordData.Hint || "").trim();
 
   if (hasAmalgamate) {
     const amalgamateTyped = promptType === 'definition' ? amalgamateWordData.Term : amalgamateWordData.Definition;
     const amalgamatePrompt = promptType === 'definition' ? amalgamateWordData.Definition : amalgamateWordData.Term;
     typedInput = `${primaryTyped} ${amalgamateTyped}`;
     prompt = `${primaryPrompt} ${amalgamatePrompt}`;
+    const secondaryHint = String(amalgamateWordData.Hint || "").trim();
+    hint = [hint && 'First: ' + hint, secondaryHint && 'Second: ' + secondaryHint].filter(Boolean).join(' · ');
   } else {
     typedInput = primaryTyped;
     prompt = primaryPrompt;
@@ -73,6 +76,7 @@ export function spawnWord(ctx, vocabData, amalgamateVocab, promptType, caseSensi
     typedInput,
     displayText,
     prompt,
+    hint,
     speed,
     textAlign: 'center',
     width: ctx.measureText(displayText).width,

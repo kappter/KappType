@@ -1,21 +1,27 @@
+# KappSight v1.1.0 — focus and optional text hints
+
+- The untimed study modes place the portrait, name clue, typing field, optional hint and feedback in one centered card. Score and session controls remain secondary.
+- The CSV header may be `term,photo,aliases,definition` or `term,photo,aliases,definition,hint`. Older four-column sets are unchanged. A nonempty hint is shown on request (Offer hints in quiz/falling/mastery, or directly in first-letter learning). With no authored hint, conventional quiz modes retain the existing letter-pattern hint.
+- New Photo choices mode: pick a name from up to four randomized, distinct choices, see the answer near the portrait, then advance. Wrong or hinted selections enter the same mastery-review queue; correct unhinted choices are recognized as mastered within this quiz. The first-letter learning behavior and missed/hinted-answer mastery review are preserved. No classroom data is bundled.
+
 # KappSight
 
 **Offline, local-only photo study for KappStudy.** KappSight is the third study mode beside Ken Kapptie's Type and Quiz modes: instead of a text definition, the prompt is a photograph. Type the name or object, and KappSight checks it entirely inside your browser tab. It is built first for teachers practicing student names by hand, and it works equally well for technical objects such as the synthetic computer-hardware set included here.
 
 KappSight has **no network code, no accounts, no uploads, no analytics, no remote fonts, no server storage, no cookies or browser storage, and no facial recognition**. Everything it needs — HTML, CSS, JavaScript, fonts, and the built-in synthetic demo — is inside this folder. The only way data leaves the tab is when you explicitly click **Export JSON** or **Print**.
 
-- Version: 1.0.2
+- Version: 1.1.0
 - Target: current desktop Chrome, Edge, Firefox, or Safari on macOS; responsive down to phone widths
-- Product artifact: `KappSight-v1.0.2-LEARN.zip` (fully self-contained; unzip and open)
-- Feature branch: `feature/kappsight-photo-quiz` (never merged to `main`)
+- Product artifact: `KappSight-v1.1.0-FOCUS.zip` (fully self-contained; unzip and open)
+- Coordinated suite upgrade: `feature/suite-hints-photo-quiz`. This release contains only app code and synthetic data.
 
 ---
 
 ## 1. Quick start (offline)
 
-1. Unzip `KappSight-v1.0.2-LEARN.zip`. You get a `KappSight-v1.0.2-LEARN/` folder.
+1. Unzip `KappSight-v1.1.0-FOCUS.zip`. You get a `KappSight-v1.1.0-FOCUS/` folder.
 2. Turn off Wi-Fi or unplug the network if you want to verify offline behavior.
-3. Open `KappSight-v1.0.2-LEARN/index.html` by double-clicking it. It runs from `file://` in a normal browser tab; nothing needs to be installed or started.
+3. Open `KappSight-v1.1.0-FOCUS/index.html` by double-clicking it. It runs from `file://` in a normal browser tab; nothing needs to be installed or started.
 4. Either click **Try the synthetic demo** (eight embedded hardware photos, zero setup), or:
    - keep **CSV map** selected,
    - click **Choose a local folder**,
@@ -71,7 +77,7 @@ Supported formats are JPEG (`.jpg`, `.jpeg`), PNG (`.png`), and WebP (`.webp`). 
 
 ### 3.1 CSV map format
 
-The root manifest must be named `photo-map.csv` (one only) with this exact header:
+The root manifest must be named `photo-map.csv` (one only) with these four required columns and an optional fifth `hint` column:
 
 ```
 term,photo,aliases,definition
@@ -81,8 +87,9 @@ term,photo,aliases,definition
 - `photo` — path relative to the folder containing `photo-map.csv` (required). Absolute paths, URLs, `..` traversal, and backslash tricks are rejected; `\` is normalized to `/`. Case-insensitive path matching is allowed only when it identifies exactly one file.
 - `aliases` — optional alternatives separated by `|` (for example `CPU|processor|microprocessor`). Surrounding whitespace is trimmed, duplicates are removed, and aliases are compared case-insensitively with the term.
 - `definition` — optional short feedback line shown after an answer is revealed or missed.
+- `hint` — optional plain-text mnemonic or clue shown when requested; a blank cell preserves the normal letter-pattern hint in standard study modes.
 
-Quoted fields, escaped quotes, commas and newlines inside quotes, UTF-8/BOM, Unicode, and CRLF/LF line endings are supported. Extra columns fail with a clear row error. The sample manifest:
+Quoted fields, escaped quotes, commas and newlines inside quotes, UTF-8/BOM, Unicode, and CRLF/LF line endings are supported. Unrecognized extra columns fail with a clear row error. Both the old four-column sample below and a five-column manifest with hints are accepted:
 
 ```csv
 term,photo,aliases,definition
@@ -121,11 +128,15 @@ Filenames, folder names, and manifest paths are **never** shown in a photo promp
 
 ## 4. Study modes
 
+### Photo choices
+
+An untimed photo quiz with up to four distinct names. Select one, see the answer below the portrait, and continue. Correct responses score one point; accuracy is correct selections divided by attempts, and WPM is not applicable. Missed or hinted choices enter the existing mastery drill.
+
 ### First letter → reveal (corrected in v1.0.2)
 
 This is a **learning** exercise, not a recall test. Choose First name, Last name, or Full answer. Look at the photo and type the one displayed initial. The complete name appears immediately, with the typed initial retained and the cursor still in the answer field. Copy the selected answer while looking at the portrait, then press Enter to check and Enter again to continue. The Reveal button is an alternative to typing the initial. Incomplete or incorrect copying keeps the name on screen so you can fix it; no miss is recorded and the card does not advance. Correct copying counts as assisted practice, not unassisted mastery. Use Static quiz or Mastery drill after you have learned the names.
 
-v1.0.2 updates the v1.0.0 Manus build and v1.0.1 initial-reveal experiment. The original browser evidence below is for v1.0.0; v1.0.2 uses local logic and DOM-structure simulation tests and has not been independently tested in an actual browser.
+The original browser evidence below is for v1.0.0. The current v1.1.0 upgrade passes local JavaScript and simulated-DOM tests for the new behavior; the visual layout and actual browser flow still need manual verification.
 
 ### 4.1 Falling cards
 
@@ -312,8 +323,8 @@ Stages `KappSight/` (app, README, sample-data), writes `release/KappSight-offlin
 
 ## 10. Manual Mac acceptance checklist
 
-1. Unzip `KappSight-v1.0.2-LEARN.zip`; confirm `KappSight/index.html`, `assets/`, and `sample-data/` are present.
-2. Disable Wi-Fi/network. Open `KappSight-v1.0.2-LEARN/index.html` in Chrome, Safari, or Firefox.
+1. Unzip `KappSight-v1.1.0-FOCUS.zip`; confirm `KappSight/index.html`, `assets/`, and `sample-data/` are present.
+2. Disable Wi-Fi/network. Open `KappSight-v1.1.0-FOCUS/index.html` in Chrome, Safari, or Firefox.
 3. Click **Choose a local folder**, select `KappSight/sample-data`. Confirm the setup screen reports 8 answers and 8 photos, with no errors.
 4. Start **Falling cards** with the default settings. Confirm all eight hardware photos appear; type `CPU` for the processor, `processor` for another exposure, and the full canonical term for another; confirm blank Enter does nothing and a wrong answer costs a life and reveals the answer.
 5. Press **Esc** (or Pause) mid-descent and confirm both the timer and cards freeze; resume and confirm they continue. Let the timer or lives run out once to see the matching end reason.

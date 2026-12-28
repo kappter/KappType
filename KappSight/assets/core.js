@@ -21,6 +21,7 @@
     '.gif', '.bmp', '.tif', '.tiff', '.heic', '.heif', '.avif', '.svg', '.ico', '.jfif'
   ]);
   var CSV_HEADER = ['term', 'photo', 'aliases', 'definition'];
+  var CSV_HEADER_WITH_HINT = CSV_HEADER.concat(['hint']);
   var SYSTEM_FILES = ['thumbs.db', 'desktop.ini'];
   var MAX_CSV_ROWS = 10000;
   var MAX_ANSWER_LENGTH = 160;
@@ -283,6 +284,7 @@
         term: answer.term,
         aliases: answer.aliases || [],
         definition: answer.definition || '',
+        hint: answer.hint || '',
         photos: answer.photos || []
       };
     });
@@ -321,15 +323,18 @@
       };
     }
     var headerRow = rows[headerIndex];
-    var headerCells = headerRow.cells.map(function (cell) { return cell.trim(); });
-    var headerOk = headerCells.length === CSV_HEADER.length && headerCells.every(function (cell, index) {
-      return cell === CSV_HEADER[index];
+    var headerCells = headerRow.cells.map(function (cell) { return cell.trim().toLowerCase(); });
+    var hasHint = headerCells.length === CSV_HEADER_WITH_HINT.length &&
+      ['hint', 'hint_text', 'hint text'].indexOf(headerCells[4]) !== -1;
+    var expectedColumns = hasHint ? 5 : 4;
+    var headerOk = headerCells.length === expectedColumns && CSV_HEADER.every(function (cell, index) {
+      return cell === headerCells[index];
     });
     if (!headerOk) {
       var found = headerCells.join(',');
       errors.push(csvError(
         'bad-header',
-        'photo-map.csv header must be exactly "term,photo,aliases,definition". Found: "' + found + '". Check spelling, order, and extra columns.',
+        'photo-map.csv header must be "term,photo,aliases,definition" with an optional fifth "hint" column. Found: "' + found + '". Check spelling, order, and extra columns.',
         { line: headerRow.line }
       ));
       return {
@@ -353,24 +358,25 @@
       var row = rows[i];
       var rawCells = row.cells;
       if (!rawCells.some(function (cell) { return cell.trim() !== ''; })) continue;
-      if (rawCells.length > 4) {
-        var extras = rawCells.slice(4);
+      if (rawCells.length > expectedColumns) {
+        var extras = rawCells.slice(expectedColumns);
         var extraHasContent = extras.some(function (cell) { return cell.trim() !== ''; });
         if (extraHasContent) {
           errors.push(csvError(
             'too-many-columns',
-            'Row ' + row.line + ': expected 4 columns (term, photo, aliases, definition) but found ' + rawCells.length + '. Put quotes around any field that contains a comma.',
+            'Row ' + row.line + ': expected ' + expectedColumns + ' columns but found ' + rawCells.length + '. Put quotes around any field that contains a comma.',
             { line: row.line }
           ));
           continue;
         }
-        rawCells = rawCells.slice(0, 4);
+        rawCells = rawCells.slice(0, expectedColumns);
       }
-      var cells = rawCells.concat(['', '', '', '']).slice(0, 4);
+      var cells = rawCells.concat(['', '', '', '', '']).slice(0, expectedColumns);
       var term = normalizeDisplay(cells[0]);
       var rawPhoto = cells[1].trim();
       var aliasesRaw = cells[2];
       var definition = collapseWhitespace(cells[3]);
+      var hint = hasHint ? collapseWhitespace(cells[4] || '') : '';
 
       if (!term) {
         errors.push(csvError('empty-term', 'Row ' + row.line + ': the term column is empty. Give every photo an answer label.', { line: row.line }));
@@ -456,7 +462,7 @@
 
       var group = groups[termKey];
       if (!group) {
-        group = { term: term, aliases: [], aliasKeys: Object.create(null), definition: '', photos: [] };
+        group = { term: term, aliases: [], aliasKeys: Object.create(null), definition: '', hint: '', photos: [] };
         group.aliasKeys[termKey] = true;
         groups[termKey] = group;
         groupOrder.push(termKey);
@@ -472,7 +478,8 @@
         }
       }
       if (!group.definition && definition) group.definition = definition;
-      group.photos.push({ path: entry.path, entry: entry });
+      if (!group.hint && hint) group.hint = hint;
+      group.photos.push({ path: entry.path, entry: entry, hint: hint });
     }
 
     var answers = groupOrder.map(function (key) {
@@ -482,6 +489,7 @@
         term: group.term,
         aliases: group.aliases,
         definition: group.definition,
+        hint: group.hint,
         photos: group.photos
       };
     });

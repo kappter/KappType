@@ -1,0 +1,5 @@
+term,definition,hint
+Algorithm,A sequence of steps for solving a problem,Think recipe or instructions.
+Variable,A named storage location for a value,Its value can change while a program runs.
+Loop,A structure that repeats instructions,Look for repeated actions.
+Array,An indexed collection of values,
