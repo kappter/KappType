@@ -201,10 +201,18 @@
     return bits.join(' · ');
   }
 
+  function metricsFor(s) {
+    if (s.mode === 'choice') {
+      var summary = C.summarizeStats(orderedStats(s));
+      return { accuracy: C.percent(summary.correctResponses, summary.correctResponses + summary.misses), wpm: 0 };
+    }
+    return C.computeMetrics({ correctChars: s.correctChars, typedChars: s.typedChars, elapsedMs: s.elapsedMs });
+  }
+
   function buildReport(s, reason) {
     var stats = orderedStats(s);
     var summary = C.summarizeStats(stats);
-    var metrics = C.computeMetrics({ correctChars: s.correctChars, typedChars: s.typedChars, elapsedMs: s.elapsedMs });
+    var metrics = metricsFor(s);
     var reviewIds;
     if (s.mode === 'mastery') {
       reviewIds = stats.filter(function (stat) { return !stat.mastered; }).map(function (stat) { return stat.id; });
@@ -326,6 +334,8 @@
       feedback: null,
       hintShown: false,
       initialRevealed: false,
+      choiceOptions: [],
+      choiceSelected: null,
       awaitingNext: false,
       lastOutcome: null,
       targetId: null,
@@ -391,19 +401,29 @@
     };
   }
 
+  function authoredHint(stat) {
+    if (!stat) return '';
+    var answer = KS.getAnswerById(stat.id);
+    // A photo-specific value wins; never expose another photo's hint for a blank row.
+    if (stat.lastPhoto && typeof stat.lastPhoto.hint === 'string') return stat.lastPhoto.hint;
+    return answer && answer.hint || '';
+  }
+
   function hintBoxHtml(stat, answerMode) {
     if (!stat) return '';
     var canonical = C.canonicalForMode(stat.term, answerMode);
     var masked = C.maskHint(canonical);
+    var supplied = authoredHint(stat);
     return '<div class="hint-box" id="hintBox">' +
       '<div class="hint-box-top"><span class="eyebrow" style="color:var(--amber)">Hint</span><span class="status-chip status-chip--hint">Used</span></div>' +
-      '<div class="hint-pattern">' + esc(masked.pattern) + '</div>' +
-      '<div class="hint-meta">' + masked.words + ' word' + (masked.words === 1 ? '' : 's') + ' · ' + masked.letters + ' letter' + (masked.letters === 1 ? '' : 's') + ' · this attempt will not earn mastery</div>' +
+      (supplied
+        ? '<div class="hint-text">' + esc(supplied) + '</div><div class="hint-meta">Text hint · assisted practice</div>'
+        : '<div class="hint-pattern">' + esc(masked.pattern) + '</div><div class="hint-meta">' + masked.words + ' word' + (masked.words === 1 ? '' : 's') + ' · ' + masked.letters + ' letter' + (masked.letters === 1 ? '' : 's') + ' · this attempt will not earn mastery</div>') +
       '</div>';
   }
 
   function hintAreaHtml(stat, hinted, disabled) {
-    if (!state.session || !state.session.settings.hints) return '';
+    if (!state.session || (state.session.mode === 'initial' ? !authoredHint(stat) : !state.session.settings.hints)) return '';
     var button = '<button type="button" class="hint-btn" id="hintBtn" data-action="hint"' + (hinted || disabled ? ' disabled' : '') + '>' +
       icon('bulb', 'icon--sm') + (hinted ? 'Hint shown' : 'Reveal hint') + '</button>';
     var html = '<div class="hint-row"><span>Optional hint · counted separately</span>' + button + '</div>';
@@ -419,14 +439,14 @@
     var s = state.session;
     if (!s) return;
     var summary = C.summarizeStats(orderedStats(s));
-    var metrics = C.computeMetrics({ correctChars: s.correctChars, typedChars: s.typedChars, elapsedMs: s.elapsedMs });
+    var metrics = metricsFor(s);
     var setText = function (selector, value) {
       var node = KS.$(selector);
       if (node) node.textContent = value;
     };
     setText('#metricScore', String(s.score));
     setText('#metricAccuracy', metrics.accuracy + '%');
-    setText('#metricWpm', String(metrics.wpm));
+    setText('#metricWpm', s.mode === 'choice' ? '—' : String(metrics.wpm));
     setText('#metricCoverage', summary.coverageCount + ' / ' + summary.total);
     setText('#metricMastery', summary.masteredCount + ' / ' + summary.total);
     var coverageBar = KS.$('#metricCoverageBar');
@@ -450,7 +470,7 @@
     var sub = KS.$('#stageSub');
     if (sub) {
       if (s.mode === 'falling') sub.textContent = 'Level ' + s.level + ' · Wave ' + s.wave;
-      else if ((s.mode === 'static' || s.mode === 'initial')) sub.textContent = 'Untimed · one pass';
+      else if ((s.mode === 'static' || s.mode === 'initial' || s.mode === 'choice')) sub.textContent = 'Untimed · one pass';
       else sub.textContent = 'Untimed · repeat until clear';
     }
   }
@@ -467,7 +487,7 @@
     if (s.mode === 'falling') {
       shown = summary.coverageCount;
       label = 'Coverage';
-    } else if ((s.mode === 'static' || s.mode === 'initial')) {
+    } else if ((s.mode === 'static' || s.mode === 'initial' || s.mode === 'choice')) {
       shown = Math.max(0, Math.min(summary.total, summary.total - s.queue.length + 1));
       label = 'Photo';
     } else {
@@ -533,6 +553,11 @@
       if (s.mode !== 'falling' && s.awaitingNext) {
         var submit = KS.$('#answerSubmit');
         if (submit) submit.focus();
+        return;
+      }
+      if (s.mode === 'choice') {
+        var firstOption = KS.$('#choice0');
+        if (firstOption && !firstOption.disabled) firstOption.focus();
         return;
       }
       var input = KS.$('#answerInput');
@@ -948,6 +973,50 @@
   /* Static quiz and mastery drill                                      */
   /* ------------------------------------------------------------------ */
 
+  function photoChoiceOptions(s, stat) {
+    var correct = C.canonicalForMode(stat.term, s.settings.answerMode);
+    var correctKey = C.answerKey(correct, s.settings.caseSensitive);
+    var seen = Object.create(null);
+    seen[correctKey] = true;
+    var alternatives = [];
+    var candidates = state.dataset ? state.dataset.answers : s.pool;
+    C.shuffle(candidates).forEach(function (answer) {
+      var option = C.canonicalForMode(answer.term, s.settings.answerMode);
+      var key = C.answerKey(option, s.settings.caseSensitive);
+      if (key && !seen[key] && alternatives.length < 3) {
+        seen[key] = true;
+        alternatives.push(option);
+      }
+    });
+    return C.shuffle([correct].concat(alternatives));
+  }
+
+  function handleChoice(index) {
+    var s = state.session;
+    if (!s || s.mode !== 'choice' || s.awaitingNext || s.paused || s.modalPaused || state.modalOpen || s.status !== 'running') return;
+    var selected = s.choiceOptions[index];
+    if (typeof selected !== 'string') return;
+    var stat = staticCurrentStat();
+    var answer = KS.getAnswerById(s.currentId);
+    var correct = C.canonicalForMode(stat.term, s.settings.answerMode);
+    var exact = C.answerKey(selected, s.settings.caseSensitive) === C.answerKey(correct, s.settings.caseSensitive);
+    var wasHinted = !!stat.attemptHinted;
+    s.choiceSelected = selected;
+    if (exact) {
+      resolveCorrect(stat, s.mode);
+      s.score++;
+      s.lastOutcome = 'correct';
+      s.feedback = makeCorrectFeedback(stat, answer, selected, wasHinted);
+    } else {
+      resolveMiss(stat);
+      s.lastOutcome = 'miss';
+      s.feedback = makeMissFeedback(stat, answer, selected, 'wrong');
+    }
+    s.feedback.answer = stat.term;
+    s.awaitingNext = true;
+    renderPlay();
+  }
+
   function prepareStaticCurrent() {
     var s = state.session;
     if (!s || !s.queue.length) return false;
@@ -960,6 +1029,8 @@
     s.feedback = null;
     s.hintShown = false;
     s.initialRevealed = false;
+    s.choiceSelected = null;
+    s.choiceOptions = s.mode === 'choice' ? photoChoiceOptions(s, stat) : [];
     s.inputValue = '';
     s.inputKey = '';
     s.lastOutcome = null;
@@ -1007,6 +1078,7 @@
     var s = state.session;
     if (!s || s.mode === 'falling' || s.status !== 'running' || s.paused || s.modalPaused || state.modalOpen) return;
     if (s.awaitingNext) { nextStatic(); return; }
+    if (s.mode === 'choice') return;
     var input = KS.$('#answerInput');
     var raw = input ? input.value.trim() : '';
     var stat = staticCurrentStat();
@@ -1071,7 +1143,7 @@
   function nextStatic() {
     var s = state.session;
     if (!s || s.mode === 'falling' || !s.awaitingNext || s.status !== 'running') return;
-    if ((s.mode === 'static' || s.mode === 'initial')) s.queue.shift();
+    if ((s.mode === 'static' || s.mode === 'initial' || s.mode === 'choice')) s.queue.shift();
     if (!s.queue.length || !prepareStaticCurrent()) {
       finishSession('complete', 0);
       return;
@@ -1081,7 +1153,7 @@
 
   function handleStaticInput() {
     var s = state.session;
-    if (!s || s.mode === 'falling') return;
+    if (!s || s.mode === 'falling' || s.mode === 'choice') return;
     var input = KS.$('#answerInput');
     if (!input) return;
     var stat = staticCurrentStat();
@@ -1111,7 +1183,7 @@
   function handleHintClick() {
     var s = state.session;
     if (!s || s.status !== 'running' || s.paused || s.modalPaused || state.modalOpen) return;
-    if (!s.settings.hints) return;
+    if (s.mode === 'initial' ? !authoredHint(staticCurrentStat()) : !s.settings.hints) return;
     if (s.mode === 'falling') {
       var target = computeTargetCard();
       if (!target || target.attemptHinted) return;
@@ -1222,7 +1294,7 @@
     var progressLabel = 'Coverage';
     var progressValue = summary.coverageCount + ' / ' + summary.total;
     var progressPercent = C.percent(summary.coverageCount, summary.total);
-    if ((s.mode === 'static' || s.mode === 'initial')) {
+    if ((s.mode === 'static' || s.mode === 'initial' || s.mode === 'choice')) {
       progressLabel = 'Photo';
       progressValue = Math.min(summary.total, summary.total - s.queue.length + 1) + ' / ' + summary.total;
       progressPercent = C.percent(Math.min(summary.total, summary.total - s.queue.length + 1), summary.total);
@@ -1231,7 +1303,7 @@
       progressValue = summary.masteredCount + ' / ' + summary.total;
       progressPercent = C.percent(summary.masteredCount, summary.total);
     }
-    var sub = s.mode === 'falling' ? 'Level ' + s.level + ' · Wave ' + s.wave : (s.mode === 'static' || s.mode === 'initial') ? 'Untimed · one pass' : 'Untimed · repeat until clear';
+    var sub = s.mode === 'falling' ? 'Level ' + s.level + ' · Wave ' + s.wave : (s.mode === 'static' || s.mode === 'initial' || s.mode === 'choice') ? 'Untimed · one pass' : 'Untimed · repeat until clear';
     var timerText;
     var timerCaption;
     var urgent = false;
@@ -1262,7 +1334,7 @@
     '</div>';
   }
 
-  function staticPhotoHtml(s) {
+  function staticPhotoHtml(s, answerHtml) {
     var stat = staticCurrentStat();
     var photo = stat ? stat.lastPhoto : null;
     var classes = 'photo-focus';
@@ -1277,7 +1349,7 @@
     var img = photo && photo.url
       ? '<img alt="Photo prompt" draggable="false" src="' + esc(photo.url) + '">'
       : '<img alt="Photo prompt" draggable="false">';
-    return '<div class="static-zone" id="staticZone"><div class="' + classes + '" id="photoFocus">' + mark + img + '</div></div>';
+    return '<div class="static-zone" id="staticZone"><div class="study-focus-card"><div class="' + classes + '" id="photoFocus">' + mark + img + '</div>' + answerHtml + '</div></div>';
   }
 
   function pauseOverlayHtml(s) {
@@ -1292,24 +1364,44 @@
     '</div>';
   }
 
-  function panelHtml(s) {
+  function photoChoiceMarkup(s, stat, disabled) {
+    var canonical = C.canonicalForMode(stat.term, s.settings.answerMode);
+    var key = C.answerKey(canonical, s.settings.caseSensitive);
+    var html = '<div class="choice-list" role="group" aria-label="Possible names">';
+    s.choiceOptions.forEach(function (option, index) {
+      var isCorrect = C.answerKey(option, s.settings.caseSensitive) === key;
+      var classes = 'choice-option';
+      if (s.awaitingNext && isCorrect) classes += ' is-correct';
+      if (s.awaitingNext && option === s.choiceSelected && !isCorrect) classes += ' is-missed';
+      html += '<button type="button" class="' + classes + '" id="choice' + index + '" data-action="choice" data-choice-index="' + index + '"' + (disabled ? ' disabled' : '') + '>' + esc(option) + '</button>';
+    });
+    html += '</div>';
+    if (s.awaitingNext) {
+      html += '<form id="answerForm" class="choice-continue"><button type="submit" class="btn btn-primary" id="answerSubmit"' + (s.paused ? ' disabled' : '') + '>' + (s.queue.length <= 1 ? 'See results' : 'Next photo') + '</button></form>';
+    }
+    return html;
+  }
+
+  function answerPanelHtml(s) {
     var titles = {
       falling: 'What is in the photo?',
       static: 'Name what you see.',
       initial: 'Learn the name.',
+      choice: 'Choose the name.',
       mastery: 'Clear your review set.'
     };
     var helps = {
       falling: 'Type the answer and press Enter. A correct match clears its card; wrong or expired cards cost a life.',
       static: 'Type the answer, then press Enter. Filenames stay hidden.',
       initial: 'Type the displayed first letter to reveal the whole name. Then copy it while looking at the photo.',
+      choice: 'Select the name that matches this photo.',
       mastery: 'Cards return until each is answered correctly without a hint.'
     };
     var stat = s.mode === 'falling' ? null : staticCurrentStat();
     var disabled = s.paused || s.status !== 'running' || (s.mode !== 'falling' && s.awaitingNext);
     var submitLabel = s.mode === 'initial' && !s.initialRevealed ? 'Reveal' : 'Check';
     if (s.mode !== 'falling' && s.awaitingNext) {
-      if ((s.mode === 'static' || s.mode === 'initial')) submitLabel = s.queue.length <= 1 ? 'See results' : 'Next photo';
+      if ((s.mode === 'static' || s.mode === 'initial' || s.mode === 'choice')) submitLabel = s.queue.length <= 1 ? 'See results' : 'Next photo';
       else submitLabel = s.queue.length === 0 ? 'Finish drill' : 'Next card';
     }
     var note;
@@ -1325,15 +1417,14 @@
       var revealed = s.initialRevealed;
       initialHtml = '<div class="initial-prompt' + (revealed ? ' is-revealed' : '') + '" id="initialPrompt" aria-live="polite" aria-label="' + esc(revealed ? 'Name revealed: ' + stat.term : 'First letter: ' + initial) + '"><span id="initialPromptLabel">' + (revealed ? 'Name revealed' : 'First letter') + '</span><strong id="initialLetter">' + esc(revealed ? stat.term : initial) + '</strong></div>';
     }
-    var hintHtml = s.mode === 'falling' || s.mode === 'initial' ? '' : hintAreaHtml(stat, s.hintShown, disabled);
+    var hintHtml = s.mode === 'falling' ? '' : hintAreaHtml(stat, s.hintShown, disabled);
     var feedbackHtml = s.mode === 'falling' ? '' : feedbackMarkup(s.feedback);
-    var summary = C.summarizeStats(orderedStats(s));
-    var metrics = C.computeMetrics({ correctChars: s.correctChars, typedChars: s.typedChars, elapsedMs: s.elapsedMs });
-    return '<aside class="control-panel" id="controlPanel" aria-label="Answer and session controls">' +
+    return '<section class="answer-content" aria-label="Answer and feedback">' +
       '<div class="panel-head"><div><span class="eyebrow">' + esc(KS.modeLabel(s.mode)) + ' · ' + esc(KS.answerModeLabel(s.settings.answerMode)) + '</span>' +
         '<h1 class="panel-title" id="panelTitle">' + esc(titles[s.mode]) + '</h1></div></div>' +
       '<p class="panel-help" id="panelHelp">' + esc(helps[s.mode]) + '</p>' +
       initialHtml +
+      (s.mode === 'choice' ? photoChoiceMarkup(s, stat, disabled) :
       '<form class="answer-form" id="answerForm" autocomplete="off" novalidate>' +
         '<label for="answerInput" class="sr-only">Your answer</label>' +
         '<div class="answer-row">' +
@@ -1341,15 +1432,22 @@
           '<button type="submit" class="btn btn-primary answer-submit" id="answerSubmit"' + (s.paused || s.status !== 'running' ? ' disabled' : '') + '>' + esc(submitLabel) + '</button>' +
         '</div>' +
         '<p class="input-note" id="inputNote">' + esc(note) + '</p>' +
-      '</form>' +
+      '</form>') +
       '<div class="hint-area" id="hintArea">' + hintHtml + '</div>' +
       '<div class="feedback-area" id="feedbackArea" aria-live="polite">' + feedbackHtml + '</div>' +
-      '<div class="panel-spacer"></div>' +
+      '</section>';
+  }
+
+  function panelHtml(s, answerHtml) {
+    var summary = C.summarizeStats(orderedStats(s));
+    var metrics = metricsFor(s);
+    return '<aside class="control-panel" id="controlPanel" aria-label="Session controls and statistics">' +
+      (s.mode === 'falling' ? answerHtml + '<div class="panel-spacer"></div>' : '<h2 class="focus-session-heading">Session</h2>') +
       '<div class="metrics" aria-label="Session metrics">' +
         '<div class="metrics-top">' +
           '<div><span class="metric-value" id="metricScore">' + s.score + '</span><span class="metric-label">Score</span></div>' +
           '<div><span class="metric-value" id="metricAccuracy">' + metrics.accuracy + '%</span><span class="metric-label">Accuracy</span></div>' +
-          '<div><span class="metric-value" id="metricWpm">' + metrics.wpm + '</span><span class="metric-label">WPM</span></div>' +
+          '<div><span class="metric-value" id="metricWpm">' + (s.mode === 'choice' ? '—' : metrics.wpm) + '</span><span class="metric-label">WPM</span></div>' +
         '</div>' +
         '<div class="metrics-bars">' +
           '<div><div class="metric-bar-head"><span class="metric-bar-label">Coverage</span><span class="metric-bar-value" id="metricCoverage">' + summary.coverageCount + ' / ' + summary.total + '</span></div>' +
@@ -1372,13 +1470,14 @@
     if (s.mode !== 'falling' && !s.currentId) {
       if (!prepareStaticCurrent()) return;
     }
+    var answerHtml = answerPanelHtml(s);
     var stageBody;
     var bottomHtml;
     if (s.mode === 'falling') {
       stageBody = '<div class="fall-zone" id="fallZone"></div>';
       bottomHtml = '<div class="stage-bottom"><span>Miss line</span><span>Cards crossing this line cost a life</span></div>';
     } else {
-      stageBody = staticPhotoHtml(s);
+      stageBody = staticPhotoHtml(s, answerHtml);
       bottomHtml = '<div class="stage-bottom stage-bottom--static"><span>Photo prompt · filenames hidden</span><span>' + (s.mode === 'mastery' ? 'Repeat until clear' : 'One pass · untimed') + '</span></div>';
     }
     screen.innerHTML = '<section class="play-screen" data-mode="' + esc(s.mode) + '" aria-label="' + esc(KS.modeLabel(s.mode)) + ' session">' +
@@ -1389,7 +1488,7 @@
           bottomHtml +
           pauseOverlayHtml(s) +
         '</div>' +
-        panelHtml(s) +
+        panelHtml(s, answerHtml) +
       '</div>' +
     '</section>';
     bindPlay();
@@ -1417,6 +1516,7 @@
       if (action === 'resume') { togglePause(); return; }
       if (action === 'end') { openEndConfirm(); return; }
       if (action === 'hint') { handleHintClick(); return; }
+      if (action === 'choice') { handleChoice(Number(target.dataset.choiceIndex)); return; }
     };
 
     screen.onsubmit = function (event) {

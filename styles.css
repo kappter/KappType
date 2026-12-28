@@ -354,3 +354,11 @@ body.medieval {
   --canvas-text: #f4e8c1;
   --active-letter: #dc2626;
 }
+
+/* Optional per-entry text hint: no panel appears for older CSVs. */
+.vocab-hint[hidden], .vocab-hint [hidden] { display:none !important; }
+.vocab-hint { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:10px; padding:8px 10px; max-width:800px; margin:4px auto; color:var(--canvas-text); }
+.vocab-hint #wordHintText { max-width:calc(100% - 110px); overflow-wrap:anywhere; font-size:15px; }
+.vocab-hint button { font-size:13px; padding:6px 10px; }
+.suite-links { display:flex; justify-content:center; gap:16px; margin:0 auto 8px; font-size:14px; }
+.suite-links a { color:inherit; }

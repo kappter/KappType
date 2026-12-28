@@ -41,7 +41,7 @@ KappType allows you to upload up to two custom vocabulary files to enhance your 
 
 1. **Prepare Your CSV Files**:
    - Create two CSV files (e.g., `custom_vocab1.csv` and `custom_vocab2.csv`) using a text editor or spreadsheet software (e.g., Excel, Google Sheets).
-   - Ensure each file has two columns: `Term` and `Definition`.
+   - Required columns: `Term` and `Definition`; optional third column: `Hint` (a short clue, mnemonic or contextual detail). Headers are case-insensitive. Use Show hint during a session; empty hint cells do not create a hint button.
    - Example content for `custom_vocab1.csv`:
      ```
      Term,Definition

@@ -2459,3 +2459,47 @@ body.screen-play .topbar {
 
 .initial-prompt.is-revealed { flex-direction:column; align-items:flex-start; gap:7px; }
 .initial-prompt.is-revealed strong { font-size:clamp(25px, 3.4vw, 42px); font-family:inherit; line-height:1.15; overflow-wrap:anywhere; max-width:100%; }
+
+/* Focused study screen: face, clue, answer, hint, and feedback all share one card. */
+.play-screen:not([data-mode="falling"]) {height:auto; min-height:0; max-width:1160px;}
+.play-screen:not([data-mode="falling"]) .play-layout {height:auto;grid-template-columns:minmax(0,1fr) 260px;align-items:start;gap:14px;}
+.play-screen:not([data-mode="falling"]) .stage {height:auto;min-height:0;}
+.play-screen:not([data-mode="falling"]) .static-zone {overflow:visible; padding:12px 18px 22px;}
+.study-focus-card {width:min(100%,490px);min-width:0;padding:14px 20px 18px;display:flex;flex-direction:column;align-items:stretch;gap:8px;background:var(--panel);color:var(--ink);border:1px solid var(--border);border-radius:18px;box-shadow:0 24px 50px -22px rgba(0,0,0,.7);}
+.study-focus-card .photo-focus {width:100%;min-width:0;max-width:100%;padding:0;background:transparent;box-shadow:none;display:flex;justify-content:center;}
+.study-focus-card .photo-focus img {width:auto;max-width:100%;height:clamp(185px,33vh,310px);aspect-ratio:auto;object-fit:contain;border-radius:10px;}
+.study-focus-card .photo-focus::after {display:none;}
+.study-focus-card .photo-focus-mark {top:8px;right:8px;}
+.study-focus-card .panel-head {display:none;}
+.study-focus-card .panel-help {margin:0 0 5px;text-align:center;}
+.study-focus-card .initial-prompt {margin:0 0 6px;padding:8px 13px;text-align:center;flex-direction:column;align-items:center;gap:3px;}
+.study-focus-card .initial-prompt strong {font-size:clamp(28px,4vw,46px);}
+.study-focus-card .initial-prompt.is-revealed strong {font-size:clamp(24px,3.5vw,36px);}
+.study-focus-card .answer-form {margin-top:6px;}
+.study-focus-card .answer-row {justify-content:center;}
+.study-focus-card .answer-input {min-width:0;}
+.study-focus-card .input-note {text-align:center;}
+.study-focus-card .feedback-area:empty,.study-focus-card .hint-area:empty {display:none;}
+.study-focus-card .feedback-area {min-height:0;margin-top:6px;}
+.play-screen:not([data-mode="falling"]) .control-panel {min-height:0;padding:16px;overflow:visible;}
+.focus-session-heading {font-size:14px;font-weight:650;}
+.hint-text {font-size:15px;line-height:1.45;overflow-wrap:anywhere;color:var(--ink);}
+@media(max-width:880px){
+ .play-screen:not([data-mode="falling"]) .play-layout {grid-template-columns:1fr;}
+ .play-screen:not([data-mode="falling"]) .control-panel {max-width:490px;width:100%;margin:0 auto;}
+}
+@media(max-width:480px){
+ .study-focus-card {padding:10px 12px 14px;}
+ .play-screen:not([data-mode="falling"]) .static-zone {padding:8px 9px 14px;}
+ .study-focus-card .photo-focus img {height:clamp(155px,30vh,235px);}
+}
+
+.mode-grid [data-session-mode="mastery"] {grid-column:1/-1;}
+.choice-list {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0 3px;}
+.choice-option {padding:11px 10px;min-height:44px;border:1.5px solid var(--border);border-radius:11px;background:var(--panel-strong);color:var(--ink);font-size:14px;font-weight:650;text-align:left;overflow-wrap:anywhere;cursor:pointer;}
+.choice-option:hover:not(:disabled),.choice-option:focus-visible {border-color:var(--accent);outline:2px solid var(--accent);}
+.choice-option:disabled {cursor:default;opacity:.78;}
+.choice-option.is-correct {border-color:var(--green);background:rgba(var(--green-rgb),.11);color:var(--green);opacity:1;}
+.choice-option.is-missed {border-color:var(--coral);background:rgba(var(--coral-rgb),.1);opacity:1;}
+.choice-continue {display:flex;justify-content:flex-end;margin-top:5px;}
+@media(max-width:370px){.choice-list {grid-template-columns:1fr;}}

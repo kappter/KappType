@@ -9,7 +9,7 @@
   var icon = KS.icon;
 
   var SOURCE_HINTS = {
-    csv: '<strong>CSV map</strong> — select the folder that directly contains photo-map.csv. Header must be exactly term, photo, aliases, definition.',
+    csv: '<strong>CSV map</strong> — select the folder that directly contains photo-map.csv. Required header: term, photo, aliases, definition. Optional fifth column: hint.',
     folders: '<strong>Subfolders</strong> — each subfolder is one answer. Put one or more photos inside; multiple photos rotate for the same answer.',
     filenames: '<strong>Filenames</strong> — each image filename is its own answer. Underscores become spaces.'
   };
@@ -40,7 +40,7 @@
     var body;
     if (state.sourceMode === 'csv') {
       body = '<p>photo-map.csv lives in the selected folder root. Every photo path is relative to that folder. Quote fields that contain commas or quotes; Unicode is supported.</p>' +
-        '<code>term,photo,aliases,definition\nCentral Processing Unit,sample-photos/CPU.jpg,CPU|processor|microprocessor,Executes instructions.\nMaya Chen,students/Maya_Chen_1.jpg,Maya|M.C.,</code>' +
+        '<code>term,photo,aliases,definition,hint\nCentral Processing Unit,sample-photos/CPU.jpg,CPU|processor|microprocessor,Executes instructions.,Think of the computer brain.\nMaya Chen,students/Maya_Chen_1.jpg,Maya|M.C.,,Remember the name association.</code>' +
         '<p>Use <code>|</code> between aliases. Definition is optional. Repeat a term on another row with a different photo to attach multiple photos to one answer.</p>';
     } else if (state.sourceMode === 'folders') {
       body = '<p>Select a folder whose immediate subfolders are the answers. Underscores in folder names become spaces.</p>' +
@@ -150,6 +150,9 @@
       '<button type="button" class="mode-option' + (settings.mode === 'initial' ? ' is-active' : '') + '" data-session-mode="initial" aria-pressed="' + (settings.mode === 'initial') + '">' +
         '<span class="mode-icon mode-initial-icon" aria-hidden="true">A</span><span class="mode-name">First letter → reveal</span><span class="mode-desc">Type the first letter to uncover the name. Copy it to learn.</span>' +
       '</button>' +
+      '<button type="button" class="mode-option' + (settings.mode === 'choice' ? ' is-active' : '') + '" data-session-mode="choice" aria-pressed="' + (settings.mode === 'choice') + '">' +
+        '<span class="mode-icon">' + icon('check', 'icon--sm') + '</span><span class="mode-name">Photo choices</span><span class="mode-desc">One photo, multiple possible names. Misses return for review.</span>' +
+      '</button>' +
       '<button type="button" class="mode-option' + (settings.mode === 'mastery' ? ' is-active' : '') + '" data-session-mode="mastery" aria-pressed="' + (settings.mode === 'mastery') + '"' + (masteryDisabled ? ' disabled title="Finish a session with missed or hinted answers to unlock this drill."' : '') + '>' +
         '<span class="mode-icon">' + icon('rotate', 'icon--sm') + '</span><span class="mode-name">Mastery drill</span><span class="mode-desc">' + (masteryDisabled ? 'Unlocks after misses or hints.' : 'Repeat ' + reviewCount + ' review answer' + (reviewCount === 1 ? '' : 's') + ' until clear.') + '</span>' +
       '</button>' +
@@ -181,7 +184,7 @@
         '<button type="button" class="switch" role="switch" aria-checked="' + (!!s.acceptAliases) + '" aria-label="Accept aliases" data-toggle="acceptAliases"></button></div>' +
       (s.mode === 'initial'
         ? '<div class="toggle-row"><div class="toggle-copy"><strong>Automatic initial</strong><span>Typing the first letter reveals the complete name immediately. Copy it to practice; no recall penalty.</span></div><span class="status-chip status-chip--hint">On</span></div>'
-        : '<div class="toggle-row"><div class="toggle-copy"><strong>Offer hints</strong><span>Reveal a letter pattern on request. Hinted cards are counted separately and do not earn mastery on that attempt.</span></div>' +
+        : '<div class="toggle-row"><div class="toggle-copy"><strong>Offer hints</strong><span>Reveal text from the optional hint column, or a letter pattern if blank. Hinted cards are counted separately and do not earn mastery on that attempt.</span></div>' +
           '<button type="button" class="switch" role="switch" aria-checked="' + (!!s.hints) + '" aria-label="Offer hints" data-toggle="hints"></button></div>') +
     '</div>';
   }
@@ -329,7 +332,7 @@
     var blocked = !ready || state.importing || messages.length > 0;
     if (startBtn) {
       startBtn.disabled = blocked;
-      var label = settings.mode === 'falling' ? 'Start falling session' : settings.mode === 'static' ? 'Start static quiz' : settings.mode === 'initial' ? 'Start first-letter practice' : 'Start mastery drill';
+      var label = settings.mode === 'falling' ? 'Start falling session' : settings.mode === 'static' ? 'Start static quiz' : settings.mode === 'initial' ? 'Start first-letter practice' : settings.mode === 'choice' ? 'Start photo quiz' : 'Start mastery drill';
       startBtn.innerHTML = label + icon('arrowRight', 'icon--sm');
     }
     if (summary) {
