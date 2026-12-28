@@ -11,20 +11,27 @@
   var SOURCE_HINTS = {
     csv: '<strong>CSV map</strong> — select the folder that directly contains photo-map.csv. Required header: term, photo, aliases, definition. Optional fifth column: hint.',
     folders: '<strong>Subfolders</strong> — each subfolder is one answer. Put one or more photos inside; multiple photos rotate for the same answer.',
-    filenames: '<strong>Filenames</strong> — each image filename is its own answer. Underscores become spaces.'
+    filenames: '<strong>Filenames</strong> — each image filename is its own answer. Underscores become spaces.',
+    focus: '<strong>Focus CSV</strong> — choose or drop the report from Print Class Lists. Embedded portraits and names are read directly in this tab.'
   };
 
-  var SOURCE_LABELS = { csv: 'CSV map', folders: 'Subfolders', filenames: 'Filenames' };
+  var SOURCE_LABELS = { csv: 'CSV map', folders: 'Subfolders', filenames: 'Filenames', focus: 'Focus CSV' };
 
   function sourceTabsHtml() {
     return '<div class="source-tabs" role="tablist" aria-label="Import method">' +
       '<button type="button" role="tab" class="source-tab' + (state.sourceMode === 'csv' ? ' is-active' : '') + '" aria-selected="' + (state.sourceMode === 'csv') + '" data-source-mode="csv">CSV map</button>' +
       '<button type="button" role="tab" class="source-tab' + (state.sourceMode === 'folders' ? ' is-active' : '') + '" aria-selected="' + (state.sourceMode === 'folders') + '" data-source-mode="folders">Subfolders</button>' +
       '<button type="button" role="tab" class="source-tab' + (state.sourceMode === 'filenames' ? ' is-active' : '') + '" aria-selected="' + (state.sourceMode === 'filenames') + '" data-source-mode="filenames">Filenames</button>' +
+      '<button type="button" role="tab" class="source-tab' + (state.sourceMode === 'focus' ? ' is-active' : '') + '" aria-selected="' + (state.sourceMode === 'focus') + '" data-source-mode="focus">Focus CSV</button>' +
       '</div>';
   }
 
   function pickerHtml() {
+    if (state.sourceMode === 'focus') {
+      return '<button type="button" class="folder-drop focus-drop" data-action="choose-focus">' +
+        '<span class="folder-drop-icon">' + icon('image', 'icon--lg') + '</span>' +
+        '<span class="folder-drop-copy"><strong>Choose or drop Focus CSV</strong><span>class_list.csv · names + embedded photos · stays on this device</span></span></button>';
+    }
     return '<div class="picker-row">' +
       '<button type="button" class="folder-drop" data-action="choose-folder">' +
         '<span class="folder-drop-icon">' + icon('folder', 'icon--lg') + '</span>' +
@@ -46,6 +53,9 @@
       body = '<p>Select a folder whose immediate subfolders are the answers. Underscores in folder names become spaces.</p>' +
         '<code>Class_8A/\n  Maya_Chen/\n    close.jpg\n    smiling.png\n  Liam_Patel/\n    portrait.webp</code>' +
         '<p>All supported photos under one subfolder belong to that answer. Each time the answer appears, the next photo rotates in; the answer still counts once for coverage and mastery.</p>';
+    } else if (state.sourceMode === 'focus') {
+      body = '<p>In Focus, open Print Class Lists. Choose CSV, the desired period and rotation day, and include Last, First M and Profile Photo. Include future active students only when appropriate.</p>' +
+        '<p>Import the downloaded CSV without signing into Focus again. Review practice names; by default middle names are omitted. No remote photo links are fetched. Only export or share a class ZIP with school/district authorization.</p>';
     } else {
       body = '<p>Select a folder of photos. Each filename stem becomes an answer; underscores become spaces.</p>' +
         '<code>CPU.jpg            → CPU\nGraphics_Card.png  → Graphics Card\nEthernet_Cable.webp → Ethernet Cable</code>' +
@@ -106,7 +116,7 @@
         statusChip +
       '</div>' +
       '<div class="dataset-actions">' +
-        '<button type="button" class="btn btn-ghost btn-sm" data-action="choose-folder">' + icon('folder', 'icon--sm') + 'Choose another folder</button>' +
+        '<button type="button" class="btn btn-ghost btn-sm" data-action="' + (dataset.mode === 'focus' ? 'choose-focus' : 'choose-folder') + '">' + icon('folder', 'icon--sm') + (dataset.mode === 'focus' ? 'Choose another CSV' : 'Choose another folder') + '</button>' +
         '<button type="button" class="btn btn-ghost btn-sm" data-action="load-demo">' + icon('rotate', 'icon--sm') + 'Use synthetic demo</button>' +
         '<span class="spacer"></span>' +
         '<button type="button" class="btn btn-ghost btn-sm btn-danger" data-action="clear-dataset">' + icon('trash', 'icon--sm') + 'Clear set</button>' +
@@ -115,11 +125,40 @@
     '</div>';
   }
 
+
+  function focusDatasetCardHtml(dataset) {
+    var report = state.focusReport;
+    if (!report) return datasetCardHtml(dataset);
+    var ready = dataset.errors.length === 0 && dataset.answers.length > 0;
+    var classOptions = report.groups.map(function (group, i) {
+      return '<option value="' + i + '"' + (i === state.focusClassIndex ? ' selected' : '') + '>' + esc(group.name) + ' (' + group.students.length + ')</option>';
+    }).join('');
+    var classSelector = '<div class="focus-class-select"><label class="field-label" for="focusClass">Class / period</label><select class="text-input" id="focusClass">' + classOptions + '</select></div>';
+    var body = noticeHtml('error', 'Fix these before starting', dataset.errors, 7) +
+      noticeHtml('warning', dataset.warnings.length + ' skipped-row / import note' + (dataset.warnings.length === 1 ? '' : 's'), dataset.warnings, 7);
+    if (ready) {
+      body += '<p class="setting-help">Review the names before practicing. Edit a name or add an optional hint; changes stay in this tab.</p>' +
+        '<div class="focus-answer-list">' + dataset.answers.map(function (answer) {
+          return '<div class="focus-answer-row"><img class="answer-thumb" src="' + esc(answer.photos[0].url) + '" alt="">' +
+            '<div class="focus-answer-fields"><label class="field-label" for="name-' + esc(answer.id) + '">Practice name</label>' +
+            '<input class="text-input" id="name-' + esc(answer.id) + '" maxlength="160" data-student-id="' + esc(answer.id) + '" data-edit-field="term" value="' + esc(answer.term) + '">' +
+            '<label class="field-label" for="hint-' + esc(answer.id) + '">Hint (optional)</label><input class="text-input" id="hint-' + esc(answer.id) + '" maxlength="1000" data-student-id="' + esc(answer.id) + '" data-edit-field="hint" value="' + esc(answer.hint || '') + '" placeholder="Blank"></div></div>';
+        }).join('') + '</div>';
+    }
+    return '<div class="dataset-card" data-dataset-status="' + (ready ? 'ready' : 'error') + '">' +
+      '<div class="dataset-top"><div class="dataset-title"><strong>' + dataset.answers.length + ' students · ' + dataset.answers.length + ' portraits</strong><span>Focus CSV · local only</span></div>' +
+      '<span class="status-chip status-chip--' + (ready ? 'ok' : 'error') + '">' + esc(ready ? 'Ready' : 'Needs fixes') + '</span></div>' +
+      '<div class="dataset-actions"><button type="button" class="btn btn-ghost btn-sm" data-action="choose-focus">Choose another CSV</button>' +
+      '<button type="button" class="btn btn-ghost btn-sm" data-action="export-focus"' + (ready ? '' : ' disabled') + '>' + icon('download', 'icon--sm') + 'Save class ZIP</button>' +
+      '<span class="spacer"></span><button type="button" class="btn btn-ghost btn-sm btn-danger" data-action="clear-dataset">Clear set</button></div>' +
+      '<div class="dataset-body">' + classSelector + body + '</div></div>';
+  }
+
   function sourceBodyHtml() {
     if (state.importing) {
       return '<div class="loading-row"><span class="spinner" aria-hidden="true"></span><span>Reading photos and checking labels locally…</span></div>';
     }
-    if (state.dataset) return datasetCardHtml(state.dataset);
+    if (state.dataset) return state.dataset.mode === 'focus' && state.focusReport ? focusDatasetCardHtml(state.dataset) : datasetCardHtml(state.dataset);
     return pickerHtml();
   }
 
@@ -127,7 +166,7 @@
     return '<section class="card" aria-labelledby="sourceCardTitle">' +
       '<div class="card-head">' +
         '<span class="step-badge">01</span>' +
-        '<div><h2 id="sourceCardTitle">Choose a photo set</h2><p>Read locally from a folder. Nothing is uploaded or saved by KappSight.</p></div>' +
+        '<div><h2 id="sourceCardTitle">Choose a photo set</h2><p>Read a local folder or Focus CSV. Nothing is uploaded or saved automatically.</p></div>' +
       '</div>' +
       sourceTabsHtml() +
       '<p class="source-hint" id="sourceHint">' + SOURCE_HINTS[state.sourceMode] + '</p>' +
@@ -265,7 +304,7 @@
           '<div>' +
             '<span class="eyebrow eyebrow--accent">KappStudy · Photo mode</span>' +
             '<h1>Learn what you <em>see.</em></h1>' +
-            '<p class="setup-lede">Photo-first practice for student names, hardware, parts, or anything you can photograph. Pick a local folder, set the rules, and study. No uploads, accounts, or tracking.</p>' +
+            '<p class="setup-lede">Photo-first practice for student names, hardware, parts, or anything you can photograph. Pick a local folder or Focus CSV, set the rules, and study. No uploads, accounts, or tracking.</p>' +
           '</div>' +
           KS.introStageHtml() +
         '</section>' +
@@ -277,6 +316,7 @@
       KS.footerHtml();
     bindSetup();
     refreshSetupState();
+    if (document.body) KS.updateTopbar();
   }
 
   function sourceModeLabel(mode) { return SOURCE_LABELS[mode] || 'Local folder'; }
@@ -312,11 +352,7 @@
       if (settings.mode === 'mastery' && state.reviewIds.length === 0) {
         messages.push('Mastery drill needs at least one missed or hinted answer from a previous session.');
       }
-      var pool = settings.mode === 'mastery'
-        ? dataset.answers.filter(function (answer) { return state.reviewIds.indexOf(answer.id) !== -1; })
-        : dataset.answers;
-      var conflicts = KS.poolConflictsFor(pool, snapshot);
-      if (conflicts.length) messages.push(KS.conflictMessage(conflicts, settings));
+      // Shared accepted names are supported: falling sessions serialize cards when needed.
       if (settings.mode === 'falling' && parsed.errors.length) {
         parsed.errors.forEach(function (error) { messages.push(error); });
       } else if (settings.mode !== 'falling' && settings.mode !== 'mastery') {
@@ -351,6 +387,7 @@
         }
         bits.push(KS.answerModeLabel(settings.answerMode));
         bits.push(settings.acceptAliases ? 'aliases on' : 'aliases off');
+        if (settings.mode === 'falling' && KS.poolConflictsFor(dataset.answers, snapshot).length) bits.push('shared names · one photo at a time');
         if (settings.mode === 'initial') bits.push('initial shown');
         else if (settings.hints) bits.push('hints on');
         summary.textContent = bits.join(' · ');
@@ -439,10 +476,16 @@
       }
 
       var action = target.dataset.action;
-      if (action === 'choose-folder') {
+      if (action === 'choose-focus') {
+        var focusInput = KS.$('#focusInput');
+        if (focusInput) focusInput.click();
+      } else if (action === 'export-focus') {
+        KS.exportFocusClass();
+      } else if (action === 'choose-folder') {
         var input = KS.$('#folderInput');
         if (input) input.click();
       } else if (action === 'load-demo') {
+        if (state.sourceMode === 'focus') state.sourceMode = 'csv';
         KS.importDemo();
       } else if (action === 'clear-dataset') {
         if (!state.dataset) return;
@@ -462,6 +505,34 @@
       } else if (action === 'start') {
         handleStart();
       }
+    };
+
+    screen.onchange = function (event) {
+      var target = event.target;
+      if (target.id === 'focusClass') {
+        KS.selectFocusClass(Number(target.value));
+      } else if (target.dataset && target.dataset.editField) {
+        var field = target.dataset.editField;
+        var id = target.dataset.studentId;
+        if (!KS.editFocusStudent(id, field, target.value)) {
+          var answer = KS.getAnswerById(id);
+          target.value = answer ? answer[field] : '';
+          KS.toast('Enter a valid practice name or hint.', 'warn');
+        } else {
+          target.value = KS.getAnswerById(id)[field];
+          refreshSetupState();
+        }
+      }
+    };
+    screen.ondragover = function (event) {
+      if (state.sourceMode === 'focus' && event.target.closest('.focus-drop')) event.preventDefault();
+    };
+    screen.ondrop = function (event) {
+      if (state.sourceMode !== 'focus' || !event.target.closest('.focus-drop')) return;
+      event.preventDefault();
+      var files = event.dataTransfer && event.dataTransfer.files;
+      if (files && files.length === 1) KS.importFocusCsv(files[0]);
+      else KS.toast('Choose one Focus CSV report.', 'warn');
     };
 
     screen.oninput = function (event) {
@@ -495,14 +566,13 @@
       pool = C.samplePool(dataset.answers, snapshot.count, snapshot.randomize);
     }
 
-    var conflicts = KS.poolConflictsFor(pool, snapshot);
     var blocking = [];
     if (settings.mode === 'falling' && parsed.errors.length) blocking = blocking.concat(parsed.errors);
     if (settings.mode !== 'falling' && settings.mode !== 'mastery') {
       blocking = blocking.concat(parsed.errors.filter(function (error) { return /Answers to practice/.test(error); }));
     }
     if (settings.mode === 'mastery' && !pool.length) blocking.push('No review answers are available for a mastery drill.');
-    if (conflicts.length) blocking.push(KS.conflictMessage(conflicts, settings));
+    // The session engine isolates falling cards with colliding answers.
 
     if (blocking.length) {
       refreshSetupState();

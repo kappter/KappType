@@ -2503,3 +2503,20 @@ body.screen-play .topbar {
 .choice-option.is-missed {border-color:var(--coral);background:rgba(var(--coral-rgb),.1);opacity:1;}
 .choice-continue {display:flex;justify-content:flex-end;margin-top:5px;}
 @media(max-width:370px){.choice-list {grid-template-columns:1fr;}}
+
+/* Focus CSV import: local roster review and responsive source choices. */
+.source-tabs { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.source-tab { min-width: 0; padding-inline: 4px; }
+.focus-drop { width: 100%; }
+.focus-class-select { margin: 0 0 12px; }
+.focus-class-select select { width: 100%; }
+.focus-answer-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 380px; overflow: auto; }
+.focus-answer-row { display: flex; align-items: flex-start; gap: 8px; padding: 9px; border: 1px solid var(--border-soft); border-radius: 10px; background: var(--panel); }
+.focus-answer-row .answer-thumb { width: 48px; height: 64px; }
+.focus-answer-fields { display: grid; gap: 4px; min-width: 0; flex: 1; }
+.focus-answer-fields .field-label { font-size: 11px; margin: 0; }
+.focus-answer-fields .text-input { width: 100%; min-width: 0; height: 32px; padding: 5px 8px; font-size: 13px; }
+@media (max-width: 680px) {
+  .source-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .focus-answer-list { grid-template-columns: minmax(0, 1fr); }
+}

@@ -35,7 +35,7 @@
     return Math.max(1800, Math.min(5500, 4600 / (levelFactor(s) * waveFactor(s))));
   }
 
-  function maxActiveCards() { return 3; }
+  function maxActiveCards() { return state.session && state.session.singlePhoto ? 1 : 3; }
 
   function createStat(answer, settings) {
     return {
@@ -310,6 +310,7 @@
     var s = {
       mode: settings.mode,
       settings: settings,
+      singlePhoto: settings.mode === 'falling' && C.findAcceptedConflicts(pool, settings).length > 0,
       pool: pool,
       order: pool.map(function (answer) { return answer.id; }),
       stats: stats,
