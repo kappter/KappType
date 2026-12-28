@@ -147,6 +147,9 @@
       '<button type="button" class="mode-option' + (settings.mode === 'static' ? ' is-active' : '') + '" data-session-mode="static" aria-pressed="' + (settings.mode === 'static') + '">' +
         '<span class="mode-icon">' + icon('image', 'icon--sm') + '</span><span class="mode-name">Static quiz</span><span class="mode-desc">One photo at a time. Untimed.</span>' +
       '</button>' +
+      '<button type="button" class="mode-option' + (settings.mode === 'initial' ? ' is-active' : '') + '" data-session-mode="initial" aria-pressed="' + (settings.mode === 'initial') + '">' +
+        '<span class="mode-icon mode-initial-icon" aria-hidden="true">A</span><span class="mode-name">First letter → reveal</span><span class="mode-desc">One initial. Type your guess, then reveal the answer.</span>' +
+      '</button>' +
       '<button type="button" class="mode-option' + (settings.mode === 'mastery' ? ' is-active' : '') + '" data-session-mode="mastery" aria-pressed="' + (settings.mode === 'mastery') + '"' + (masteryDisabled ? ' disabled title="Finish a session with missed or hinted answers to unlock this drill."' : '') + '>' +
         '<span class="mode-icon">' + icon('rotate', 'icon--sm') + '</span><span class="mode-name">Mastery drill</span><span class="mode-desc">' + (masteryDisabled ? 'Unlocks after misses or hints.' : 'Repeat ' + reviewCount + ' review answer' + (reviewCount === 1 ? '' : 's') + ' until clear.') + '</span>' +
       '</button>' +
@@ -176,8 +179,10 @@
     return '<div class="toggle-list">' +
       '<div class="toggle-row"><div class="toggle-copy"><strong>Accept aliases</strong><span>Use pipe-separated CSV aliases, plus their first/last-name forms in name modes.</span></div>' +
         '<button type="button" class="switch" role="switch" aria-checked="' + (!!s.acceptAliases) + '" aria-label="Accept aliases" data-toggle="acceptAliases"></button></div>' +
-      '<div class="toggle-row"><div class="toggle-copy"><strong>Offer hints</strong><span>Reveal a letter pattern on request. Hinted cards are counted separately and do not earn mastery on that attempt.</span></div>' +
-        '<button type="button" class="switch" role="switch" aria-checked="' + (!!s.hints) + '" aria-label="Offer hints" data-toggle="hints"></button></div>' +
+      (s.mode === 'initial'
+        ? '<div class="toggle-row"><div class="toggle-copy"><strong>Automatic initial</strong><span>Only the first letter is shown. Every attempt is assisted practice, not unhinted mastery.</span></div><span class="status-chip status-chip--hint">On</span></div>'
+        : '<div class="toggle-row"><div class="toggle-copy"><strong>Offer hints</strong><span>Reveal a letter pattern on request. Hinted cards are counted separately and do not earn mastery on that attempt.</span></div>' +
+          '<button type="button" class="switch" role="switch" aria-checked="' + (!!s.hints) + '" aria-label="Offer hints" data-toggle="hints"></button></div>') +
     '</div>';
   }
 
@@ -324,7 +329,7 @@
     var blocked = !ready || state.importing || messages.length > 0;
     if (startBtn) {
       startBtn.disabled = blocked;
-      var label = settings.mode === 'falling' ? 'Start falling session' : settings.mode === 'static' ? 'Start static quiz' : 'Start mastery drill';
+      var label = settings.mode === 'falling' ? 'Start falling session' : settings.mode === 'static' ? 'Start static quiz' : settings.mode === 'initial' ? 'Start first-letter practice' : 'Start mastery drill';
       startBtn.innerHTML = label + icon('arrowRight', 'icon--sm');
     }
     if (summary) {
@@ -343,7 +348,8 @@
         }
         bits.push(KS.answerModeLabel(settings.answerMode));
         bits.push(settings.acceptAliases ? 'aliases on' : 'aliases off');
-        if (settings.hints) bits.push('hints on');
+        if (settings.mode === 'initial') bits.push('initial shown');
+        else if (settings.hints) bits.push('hints on');
         summary.textContent = bits.join(' · ');
       }
     }

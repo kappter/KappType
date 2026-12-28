@@ -4,18 +4,18 @@
 
 KappSight has **no network code, no accounts, no uploads, no analytics, no remote fonts, no server storage, no cookies or browser storage, and no facial recognition**. Everything it needs — HTML, CSS, JavaScript, fonts, and the built-in synthetic demo — is inside this folder. The only way data leaves the tab is when you explicitly click **Export JSON** or **Print**.
 
-- Version: 1.0.0
+- Version: 1.0.1
 - Target: current desktop Chrome, Edge, Firefox, or Safari on macOS; responsive down to phone widths
-- Product artifact: `release/KappSight-offline-v1.0.0.zip` (fully self-contained; unzip and open)
+- Product artifact: `KappSight-offline-v1.0.1.zip` (fully self-contained; unzip and open)
 - Feature branch: `feature/kappsight-photo-quiz` (never merged to `main`)
 
 ---
 
 ## 1. Quick start (offline)
 
-1. Unzip `KappSight-offline-v1.0.0.zip`. You get a `KappSight/` folder.
+1. Unzip `KappSight-offline-v1.0.1.zip`. You get a `KappSight-v1.0.1-FIRST-LETTER/` folder.
 2. Turn off Wi-Fi or unplug the network if you want to verify offline behavior.
-3. Open `KappSight/index.html` by double-clicking it. It runs from `file://` in a normal browser tab; nothing needs to be installed or started.
+3. Open `KappSight-v1.0.1-FIRST-LETTER/index.html` by double-clicking it. It runs from `file://` in a normal browser tab; nothing needs to be installed or started.
 4. Either click **Try the synthetic demo** (eight embedded hardware photos, zero setup), or:
    - keep **CSV map** selected,
    - click **Choose a local folder**,
@@ -120,6 +120,12 @@ Filenames, folder names, and manifest paths are **never** shown in a photo promp
 ---
 
 ## 4. Study modes
+
+### First letter → reveal (new in v1.0.1)
+
+Select the new fourth study mode, then choose First name, Last name, or Full answer. A portrait and **one initial of the expected answer** appear automatically; no blank pattern or answer length is shown. Type your guess, then press Enter or Reveal. The entire canonical name or label is revealed, correct or incorrect. Submit again to continue. Leaving the guess blank deliberately reveals the answer and counts as a miss. No live correctness indicators appear while typing. The run is untimed and one pass; the initial is an automatic hint, so exposure and correct responses count, but unassisted mastery is reserved for the existing Static quiz or Mastery drill.
+
+The new mode passed local JavaScript logic and rendering-structure tests with a simulated DOM: mode selection; first, last and full-answer initials; correct, wrong and blank reveals; no intermediate correctness indicators; next/end flow; hint, coverage and mastery reports; and a static quiz regression. The tests are not a real-browser run. v1.0.0's browser-test evidence below refers to the original Manus release; v1.0.1 has not yet been independently browser-tested.
 
 Three modes share one setup screen and one results screen.
 
@@ -308,8 +314,8 @@ Stages `KappSight/` (app, README, sample-data), writes `release/KappSight-offlin
 
 ## 10. Manual Mac acceptance checklist
 
-1. Unzip `KappSight-offline-v1.0.0.zip`; confirm `KappSight/index.html`, `assets/`, and `sample-data/` are present.
-2. Disable Wi-Fi/network. Open `KappSight/index.html` in Chrome, Safari, or Firefox.
+1. Unzip `KappSight-offline-v1.0.1.zip`; confirm `KappSight/index.html`, `assets/`, and `sample-data/` are present.
+2. Disable Wi-Fi/network. Open `KappSight-v1.0.1-FIRST-LETTER/index.html` in Chrome, Safari, or Firefox.
 3. Click **Choose a local folder**, select `KappSight/sample-data`. Confirm the setup screen reports 8 answers and 8 photos, with no errors.
 4. Start **Falling cards** with the default settings. Confirm all eight hardware photos appear; type `CPU` for the processor, `processor` for another exposure, and the full canonical term for another; confirm blank Enter does nothing and a wrong answer costs a life and reveals the answer.
 5. Press **Esc** (or Pause) mid-descent and confirm both the timer and cards freeze; resume and confirm they continue. Let the timer or lives run out once to see the matching end reason.

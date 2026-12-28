@@ -188,7 +188,7 @@
     bits.push(KS.modeLabel(s.mode));
     bits.push(KS.answerModeLabel(s.settings.answerMode));
     bits.push(s.settings.acceptAliases ? 'aliases on' : 'aliases off');
-    bits.push(s.settings.hints ? 'hints on' : 'hints off');
+    bits.push(s.mode === 'initial' ? 'initial shown' : s.settings.hints ? 'hints on' : 'hints off');
     bits.push(s.settings.caseSensitive ? 'case-sensitive' : 'case-insensitive');
     if (s.mode === 'falling') {
       bits.push('level ' + s.level);
@@ -247,7 +247,7 @@
         answerMode: s.settings.answerMode,
         answerModeLabel: KS.answerModeLabel(s.settings.answerMode),
         acceptAliases: s.settings.acceptAliases,
-        hintsEnabled: s.settings.hints,
+        hintsEnabled: s.mode === 'initial' || s.settings.hints,
         caseSensitive: s.settings.caseSensitive,
         randomize: s.settings.randomize,
         level: s.level,
@@ -449,7 +449,7 @@
     var sub = KS.$('#stageSub');
     if (sub) {
       if (s.mode === 'falling') sub.textContent = 'Level ' + s.level + ' · Wave ' + s.wave;
-      else if (s.mode === 'static') sub.textContent = 'Untimed · one pass';
+      else if ((s.mode === 'static' || s.mode === 'initial')) sub.textContent = 'Untimed · one pass';
       else sub.textContent = 'Untimed · repeat until clear';
     }
   }
@@ -466,7 +466,7 @@
     if (s.mode === 'falling') {
       shown = summary.coverageCount;
       label = 'Coverage';
-    } else if (s.mode === 'static') {
+    } else if ((s.mode === 'static' || s.mode === 'initial')) {
       shown = Math.max(0, Math.min(summary.total, summary.total - s.queue.length + 1));
       label = 'Photo';
     } else {
@@ -953,7 +953,8 @@
     s.currentId = s.queue[0];
     var stat = s.stats[s.currentId];
     markExposed(stat);
-    stat.attemptHinted = false;
+    stat.attemptHinted = s.mode === 'initial';
+    if (stat.attemptHinted) stat.hintUsed = true;
     s.awaitingNext = false;
     s.feedback = null;
     s.hintShown = false;
@@ -974,7 +975,7 @@
     if (s.awaitingNext) { nextStatic(); return; }
     var input = KS.$('#answerInput');
     var raw = input ? input.value.trim() : '';
-    if (!raw) {
+    if (!raw && s.mode !== 'initial') {
       s.inputValue = '';
       s.inputKey = '';
       s.feedback = {
@@ -988,7 +989,15 @@
     var stat = staticCurrentStat();
     var answer = KS.getAnswerById(s.currentId);
     var key = C.answerKey(raw, s.settings.caseSensitive);
-    var exact = stat.accepted.some(function (item) { return item.key === key; });
+    var exact = !!key && stat.accepted.some(function (item) { return item.key === key; });
+    // Delay all correctness feedback and typing-score updates until Reveal.
+    if (s.mode === 'initial') {
+      for (var i = 0; i < key.length; i++) {
+        s.typedChars++;
+        var prefix = key.slice(0, i + 1);
+        if (stat.accepted.some(function (item) { return item.key.indexOf(prefix) === 0; })) s.correctChars++;
+      }
+    }
     var wasHinted = !!stat.attemptHinted;
     s.inputValue = raw;
     s.inputKey = key;
@@ -1002,6 +1011,13 @@
       s.lastOutcome = 'miss';
       s.feedback = makeMissFeedback(stat, answer, raw, 'wrong');
     }
+    if (s.mode === 'initial') {
+      // Reveal the complete canonical label even when practicing first names.
+      s.feedback.answer = stat.term;
+      s.feedback.title = exact ? 'Correct — initial shown' : raw ? 'Not quite — answer revealed' : 'Answer revealed';
+      if (exact) s.feedback.body = 'Initial provided. Try unassisted practice for mastery.';
+      else if (!raw) s.feedback.body = 'Revealed without a guess; counted as a miss for review.';
+    }
     s.awaitingNext = true;
     if (s.mode === 'mastery') {
       var id = s.queue.shift();
@@ -1013,7 +1029,7 @@
   function nextStatic() {
     var s = state.session;
     if (!s || s.mode === 'falling' || !s.awaitingNext || s.status !== 'running') return;
-    if (s.mode === 'static') s.queue.shift();
+    if ((s.mode === 'static' || s.mode === 'initial')) s.queue.shift();
     if (!s.queue.length || !prepareStaticCurrent()) {
       finishSession('complete', 0);
       return;
@@ -1029,6 +1045,11 @@
     var stat = staticCurrentStat();
     s.inputValue = input.value;
     var key = C.answerKey(input.value, s.settings.caseSensitive);
+    if (s.mode === 'initial') {
+      s.inputKey = key;
+      setInputClasses(input, '');
+      return;
+    }
     var oldKey = s.inputKey || '';
     if (key.length > oldKey.length && stat) {
       for (var i = oldKey.length; i < key.length; i++) {
@@ -1158,7 +1179,7 @@
     var progressLabel = 'Coverage';
     var progressValue = summary.coverageCount + ' / ' + summary.total;
     var progressPercent = C.percent(summary.coverageCount, summary.total);
-    if (s.mode === 'static') {
+    if ((s.mode === 'static' || s.mode === 'initial')) {
       progressLabel = 'Photo';
       progressValue = Math.min(summary.total, summary.total - s.queue.length + 1) + ' / ' + summary.total;
       progressPercent = C.percent(Math.min(summary.total, summary.total - s.queue.length + 1), summary.total);
@@ -1167,7 +1188,7 @@
       progressValue = summary.masteredCount + ' / ' + summary.total;
       progressPercent = C.percent(summary.masteredCount, summary.total);
     }
-    var sub = s.mode === 'falling' ? 'Level ' + s.level + ' · Wave ' + s.wave : s.mode === 'static' ? 'Untimed · one pass' : 'Untimed · repeat until clear';
+    var sub = s.mode === 'falling' ? 'Level ' + s.level + ' · Wave ' + s.wave : (s.mode === 'static' || s.mode === 'initial') ? 'Untimed · one pass' : 'Untimed · repeat until clear';
     var timerText;
     var timerCaption;
     var urgent = false;
@@ -1232,27 +1253,35 @@
     var titles = {
       falling: 'What is in the photo?',
       static: 'Name what you see.',
+      initial: 'Recall the name.',
       mastery: 'Clear your review set.'
     };
     var helps = {
       falling: 'Type the answer and press Enter. A correct match clears its card; wrong or expired cards cost a life.',
       static: 'Type the answer, then press Enter. Filenames stay hidden.',
+      initial: 'Use the first letter to recall the answer. Type your guess, then reveal.',
       mastery: 'Cards return until each is answered correctly without a hint.'
     };
     var stat = s.mode === 'falling' ? null : staticCurrentStat();
     var disabled = s.paused || s.status !== 'running' || (s.mode !== 'falling' && s.awaitingNext);
-    var submitLabel = 'Check';
+    var submitLabel = s.mode === 'initial' ? 'Reveal' : 'Check';
     if (s.mode !== 'falling' && s.awaitingNext) {
-      if (s.mode === 'static') submitLabel = s.queue.length <= 1 ? 'See results' : 'Next photo';
+      if ((s.mode === 'static' || s.mode === 'initial')) submitLabel = s.queue.length <= 1 ? 'See results' : 'Next photo';
       else submitLabel = s.queue.length === 0 ? 'Finish drill' : 'Next card';
     }
     var note;
     if (s.paused) note = 'Paused — timer and cards are frozen.';
     else if (s.mode === 'falling') note = 'Exact answers clear immediately. Blank checks do not count.';
     else if (s.awaitingNext) note = 'Press Enter or choose the button to continue.';
+    else if (s.mode === 'initial') note = 'Press Enter to reveal. Leaving the answer blank counts as a miss.';
     else if (s.mode === 'mastery') note = 'A hint or a miss returns the card later.';
     else note = 'Blank answers do not count as an attempt.';
-    var hintHtml = s.mode === 'falling' ? '' : hintAreaHtml(stat, s.hintShown, disabled);
+    var initialHtml = '';
+    if (s.mode === 'initial' && !s.awaitingNext && stat) {
+      var initial = Array.from(C.canonicalForMode(stat.term, s.settings.answerMode))[0] || '';
+      initialHtml = '<div class="initial-prompt" aria-label="First letter: ' + esc(initial) + '"><span>First letter</span><strong id="initialLetter">' + esc(initial) + '</strong></div>';
+    }
+    var hintHtml = s.mode === 'falling' || s.mode === 'initial' ? '' : hintAreaHtml(stat, s.hintShown, disabled);
     var feedbackHtml = s.mode === 'falling' ? '' : feedbackMarkup(s.feedback);
     var summary = C.summarizeStats(orderedStats(s));
     var metrics = C.computeMetrics({ correctChars: s.correctChars, typedChars: s.typedChars, elapsedMs: s.elapsedMs });
@@ -1260,6 +1289,7 @@
       '<div class="panel-head"><div><span class="eyebrow">' + esc(KS.modeLabel(s.mode)) + ' · ' + esc(KS.answerModeLabel(s.settings.answerMode)) + '</span>' +
         '<h1 class="panel-title" id="panelTitle">' + esc(titles[s.mode]) + '</h1></div></div>' +
       '<p class="panel-help" id="panelHelp">' + esc(helps[s.mode]) + '</p>' +
+      initialHtml +
       '<form class="answer-form" id="answerForm" autocomplete="off" novalidate>' +
         '<label for="answerInput" class="sr-only">Your answer</label>' +
         '<div class="answer-row">' +

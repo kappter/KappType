@@ -1020,7 +1020,7 @@ body.screen-play .topbar {
 
 .mode-grid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -2450,3 +2450,9 @@ body.screen-play .topbar {
   .result-metric-value, .review-term { color: #111; }
   * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
+
+/* First-letter practice: keep the single clue readable and distinct from reveal feedback. */
+.mode-initial-icon { font-family: var(--font-mono); font-size: 15px; font-weight: 700; }
+.initial-prompt { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:12px 17px; margin:4px 0 8px; border:1.5px solid var(--border); border-radius:13px; background:var(--panel-muted); }
+.initial-prompt span { color:var(--muted); font-size:12px; font-weight:600; }
+.initial-prompt strong { display:block; font-family:var(--font-mono); font-size:clamp(36px, 5vw, 58px); font-weight:700; line-height:1; color:var(--accent); }

@@ -4,7 +4,7 @@
 
   var C = window.KappSightCore;
   var KS = (window.KS = window.KS || {});
-  var APP_VERSION = '1.0.0';
+  var APP_VERSION = '1.0.1';
 
   KS.version = APP_VERSION;
   KS.DEFAULT_SETTINGS = {
@@ -85,7 +85,7 @@
   function cloneSettings() { return Object.assign({}, KS.DEFAULT_SETTINGS); }
 
   function modeLabel(mode) {
-    return mode === 'static' ? 'Static quiz' : mode === 'mastery' ? 'Mastery drill' : 'Falling cards';
+    return mode === 'initial' ? 'First letter → reveal' : mode === 'static' ? 'Static quiz' : mode === 'mastery' ? 'Mastery drill' : 'Falling cards';
   }
 
   function answerModeLabel(mode) {

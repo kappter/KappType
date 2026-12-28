@@ -78,7 +78,7 @@
     rows.push(['Answer format', s.answerModeLabel]);
     rows.push(['Aliases', s.acceptAliases ? 'Accepted' : 'Off']);
     rows.push(['Case', s.caseSensitive ? 'Case-sensitive' : 'Case-insensitive']);
-    rows.push(['Hints', s.hintsEnabled ? 'Available' : 'Off']);
+    rows.push(['Hints', s.mode === 'initial' ? 'Automatic first letter' : s.hintsEnabled ? 'Available' : 'Off']);
     if (s.mode === 'falling') {
       rows.push(['Difficulty', 'Level ' + s.level]);
       rows.push(['Lives', String(s.livesMax)]);
