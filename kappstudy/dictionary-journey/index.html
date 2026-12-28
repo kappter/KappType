@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Kenneth Kapptie's cumulative, personally curated dictionary study collection. Study the latest release or revisit a dated vocabulary set in KappStudy.">
+<title>The Dictionary Journey · KappStudy</title>
+<style>
+:root{color-scheme:light;--paper:#f6f4ed;--ink:#182a28;--muted:#52645e;--line:#d8ded3;--green:#205a49;--green2:#133d33;--pale:#e8eee4;--white:#fffefa;--blue:#315bea;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper)}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0}a{color:inherit}button,input{font:inherit}button,a{touch-action:manipulation}a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:4px}button{cursor:pointer}
+.wrap{max-width:1080px;padding:0 28px;margin:auto}.nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1px solid var(--line);gap:16px}.brand{font-weight:750;text-decoration:none;letter-spacing:-.03em}.brand span{color:var(--green)}.navright{display:flex;gap:20px;font-size:14px;align-items:center}.navright a{text-decoration:none;color:var(--muted)}.navright a:hover{text-decoration:underline}
+.hero{padding:64px 0 42px;display:grid;grid-template-columns:1.4fr 1fr;gap:48px;align-items:end}.eyebrow{text-transform:uppercase;letter-spacing:.12em;font-weight:700;font-size:12px;color:var(--green)}h1{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:clamp(3rem,6vw,5.8rem);letter-spacing:-.065em;line-height:.95;margin:14px 0 22px}h2{font-size:1.55rem;letter-spacing:-.045em;margin:0 0 18px}p{line-height:1.55;font-size:15px;margin:0;color:var(--muted)}.lede{font-size:17px;max-width:540px}.hero-meta{border-left:3px solid var(--green);padding:8px 0 8px 18px}.meta-title{font-size:13px;font-weight:700;color:var(--muted)}.meta-date{font-family:Georgia,serif;font-size:1.85rem;margin:6px 0}.meta-copy{font-size:13px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1.1fr;border:1px solid var(--line);background:var(--white);border-radius:15px;overflow:hidden}.stat{padding:23px 26px;min-width:0}.stat+.stat{border-left:1px solid var(--line)}.stat-label{font-size:13px;color:var(--muted);font-weight:650}.stat-value{font-size:2.65rem;letter-spacing:-.07em;font-weight:750;line-height:1.2;font-variant-numeric:tabular-nums}.stat-sub{font-size:13px;color:var(--muted);margin-top:3px}.meter{height:6px;border-radius:999px;background:var(--pale);margin:10px 0 0;overflow:hidden}.meter span{display:block;height:100%;background:var(--green);width:0}
+.study{margin:22px 0 42px;border-radius:15px;background:var(--green2);color:white;display:grid;grid-template-columns:1fr auto;gap:20px;padding:28px;align-items:center}.study h2{margin-bottom:6px}.study p{color:#dce9df;max-width:560px}.actions{display:flex;flex-wrap:wrap;gap:9px;align-items:center}.btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;border-radius:9px;padding:10px 16px;font-size:14px;font-weight:700;text-decoration:none;border:1px solid transparent;white-space:nowrap;line-height:1.3}.primary{background:#faf7e9;color:#153f34}.primary:hover{background:#fff}.secondary{border-color:#9ab5a7;color:#fff;background:transparent}.secondary:hover{background:#ffffff18}.plain{background:var(--white);border:1px solid var(--line);color:var(--green)}.plain:hover{background:var(--pale)}.download{color:var(--green);font-weight:700;text-decoration:underline;text-underline-offset:3px;font-size:13px}
+.section{margin:0 0 42px}.heading-row{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:14px}.heading-row h2{margin:0}.rule{border-top:1px solid var(--line)}.archive{background:var(--white);border:1px solid var(--line);border-radius:12px;overflow:hidden}.release{display:grid;grid-template-columns:1.1fr 1fr auto;align-items:center;gap:22px;padding:18px 22px}.release+.release{border-top:1px solid var(--line)}.release-date{font-size:17px;font-weight:750}.release-detail{font-size:13px;color:var(--muted);margin-top:4px}.release-count{font-variant-numeric:tabular-nums;font-weight:650}.release .actions{justify-content:flex-end}.release .btn{min-height:36px;padding:7px 12px}.lexicon{border:1px solid var(--line);border-radius:12px;background:var(--white);padding:24px}.searchbar{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}.searchbar label{position:absolute;clip:rect(0 0 0 0);width:1px;height:1px;overflow:hidden}.searchbar input{flex:1;min-width:180px;border:1px solid #b9c7bc;border-radius:8px;background:#fff;padding:11px 13px;color:var(--ink)}.filter{border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--green);font-weight:700;padding:10px 14px}.filter[aria-pressed="true"]{background:var(--green);color:white}.results{display:grid;grid-template-columns:1fr 1fr;column-gap:30px;row-gap:0}.word{border-top:1px solid var(--line);padding:14px 0}.word h3{font-family:Georgia,serif;font-size:19px;font-weight:600;margin:0 0 5px}.word p{font-size:14px}.status{color:var(--muted);font-size:13px;margin-bottom:8px}.more{margin-top:14px}.error{color:#a03932;background:#fff6f2;padding:14px;border:1px solid #efc8bf;border-radius:8px}.footer{padding:20px 0 35px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+@media(max-width:760px){.wrap{padding:0 18px}.hero{grid-template-columns:1fr;gap:22px;padding:38px 0 28px}.stat{padding:16px 13px}.stat-value{font-size:1.9rem}.stat-label,.stat-sub{font-size:11px}.study{grid-template-columns:1fr;padding:22px}.release{grid-template-columns:1fr auto;gap:10px;padding:17px}.release .actions{grid-column:1/-1;justify-content:flex-start}.results{grid-template-columns:1fr}.lexicon{padding:17px}.navright{gap:12px}.meta-date{font-size:1.4rem}.heading-row{flex-wrap:wrap}.nav{padding:18px 0}}
+@media(prefers-reduced-motion:no-preference){.btn,.filter{transition:background .14s}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="nav"><a class="brand" href="../">Kapp<span>Study</span></a><nav class="navright" aria-label="Primary"><a href="../../">KappType</a><a href="#archive">Archive</a><a href="#explore">Explore</a></nav></header>
+<main>
+<section class="hero">
+<div><div class="eyebrow">A living vocabulary collection</div><h1>The Dictionary<br>Journey</h1><p class="lede">One dictionary page at a time. A growing collection of personally discovered words and original study definitions, curated by Kenneth Kapptie.</p></div>
+<div class="hero-meta"><div class="meta-title">Latest public release</div><div class="meta-date" id="releaseDate">Loading…</div><div class="meta-copy" id="through"></div><button class="btn plain" id="copy" type="button" style="margin-top:12px">Copy permanent journey link</button><div class="status" id="copyStatus" role="status"></div></div>
+</section>
+<div id="error" class="error" role="alert" hidden></div>
+<section class="stats" aria-label="Journey progress">
+<div class="stat"><div class="stat-label">Study entries</div><div class="stat-value" id="entries">—</div><div class="stat-sub">Cumulative collection</div></div>
+<div class="stat"><div class="stat-label">New discoveries</div><div class="stat-value" id="added">—</div><div class="stat-sub" id="since">Since previous release</div></div>
+<div class="stat"><div class="stat-label">Dictionary pages recorded</div><div class="stat-value" id="pages">—</div><div class="stat-sub" id="percent"></div><div class="meter" id="meter" role="progressbar" aria-label="Recorded pages" aria-valuemin="0" aria-valuenow="0" aria-valuemax="1800"><span id="bar"></span></div></div>
+</section>
+<section class="study" aria-labelledby="studyHeading">
+<div><h2 id="studyHeading">Make these words yours.</h2><p>Choose your typing or quiz mode in KappStudy. The collection will already be selected when you arrive at the vocabulary screen.</p></div>
+<div class="actions"><a class="btn primary" href="../?journey=latest">Study latest collection</a><a class="btn secondary" id="studyNew" hidden>Study new discoveries</a><a class="btn secondary" href="latest.csv" download>Download latest CSV</a></div>
+</section>
+<section id="archive" class="section">
+<div class="heading-row"><h2>Release archive</h2><p>Each dated CSV preserves that day's cumulative collection.</p></div>
+<div class="archive" id="releases"><div class="release">Loading releases…</div></div>
+</section>
+<section id="explore" class="section">
+<div class="heading-row"><h2>Explore the words</h2><p>Find a term or search its definition.</p></div>
+<div class="lexicon">
+<div class="searchbar"><label for="search">Search words or definitions</label><input id="search" type="search" placeholder="Search 601+ study entries" autocomplete="off"><button id="all" class="filter" type="button" aria-pressed="false">All entries</button><button id="new" class="filter" type="button" aria-pressed="true">New in latest release</button></div>
+<p class="status" id="resultsStatus" role="status">Loading vocabulary…</p><div class="results" id="results"></div><button type="button" id="more" class="btn plain more" hidden>Show more</button>
+</div>
+</section>
+</main>
+<footer class="footer"><span>© Kenneth Kapptie · Educational vocabulary project</span><span>Public study words and definitions only. The personal daily briefing remains private.</span></footer>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const formatDate=date=>new Date(date+"T12:00:00Z").toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric",timeZone:"UTC"});
+const get=async path=>{const r=await fetch(path,{cache:"no-store"});if(!r.ok)throw new Error("Could not load "+path+" ("+r.status+")");return r;};
+const make=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n};
+const link=(label,href,cls,download=false)=>{const a=make("a",cls,label);a.href=href;if(download)a.download="";return a;};
+const iso=/^\d{4}-\d{2}-\d{2}$/;
+function relativeFile(path,prefix){return typeof path==="string"&&new RegExp("^"+prefix+"/\\d{4}-\\d{2}-\\d{2}\\.csv$").test(path);}
+function parseCSV(text){
+  const rows=[];let row=[],v="",quoted=false;
+  text=text.replace(/^\uFEFF/,"");
+  for(let i=0;i<text.length;i++){const ch=text[i];
+    if(quoted){if(ch==='"'){if(text[i+1]==='"'){v+='"';i++;}else quoted=false;}else v+=ch;continue;}
+    if(ch==='"'&&v===""){quoted=true;}else if(ch===","){row.push(v);v="";}else if(ch==="\r"||ch==="\n"){if(ch==="\r"&&text[i+1]==="\n")i++;row.push(v);if(row.some(Boolean))rows.push(row);row=[];v="";}else v+=ch;
+  }
+  if(quoted)throw new Error("Unclosed CSV quote");
+  if(v||row.length){row.push(v);if(row.some(Boolean))rows.push(row);}
+  const h=rows.shift();if(!h||h.length!==2||h[0]!=="term"||h[1]!=="definition")throw new Error("Unexpected vocabulary format");
+  if(rows.some(r=>r.length!==2||!r[0].trim()||!r[1].trim()))throw new Error("Invalid vocabulary row");
+  return rows.map(r=>({term:r[0],definition:r[1]}));
+}
+let all=[],newEntries=[],current="new",limit=20,loaded=false;
+function renderWords(){
+ if(!loaded)return;
+ const q=$("search").value.trim().toLocaleLowerCase(), data=current==="new"?newEntries:all;
+ const found=data.filter(r=>(r.term+" "+r.definition).toLocaleLowerCase().includes(q));
+ $("results").replaceChildren();$("resultsStatus").textContent=found.length.toLocaleString()+" matching "+(found.length===1?"entry":"entries")+(found.length>limit?" · showing "+limit:"");
+ for(const entry of found.slice(0,limit)){const word=make("article","word");word.append(make("h3","",entry.term),make("p","",entry.definition));$("results").append(word);}
+ if(!found.length)$("results").append(make("p","","No matching entries."));
+ $("more").hidden=found.length<=limit;$("all").setAttribute("aria-pressed",current==="all");$("new").setAttribute("aria-pressed",current==="new");
+}
+$("all").addEventListener("click",()=>{current="all";limit=20;renderWords()});$("new").addEventListener("click",()=>{current="new";limit=20;renderWords()});
+$("search").addEventListener("input",()=>{limit=20;renderWords()});$("more").addEventListener("click",()=>{limit+=40;renderWords()});
+$("copy").addEventListener("click",async()=>{const url=new URL("./",location.href).href;try{await navigator.clipboard.writeText(url);$("copyStatus").textContent="Link copied.";}catch{$("copyStatus").textContent=url;}});
+async function init(){
+ try{
+  const m=await(await get("manifest.json")).json();
+  if(m.schemaVersion!==1||!Array.isArray(m.releases)||m.releases.length<1||!iso.test(m.latest))throw new Error("Invalid release manifest");
+  const latest=m.releases.find(r=>r.date===m.latest);
+  if(!latest||!Number.isInteger(latest.entries)||!Number.isInteger(latest.pagesRecorded)||!Number.isInteger(m.totalPages)||m.totalPages<=0||latest.pagesRecorded<0||latest.pagesRecorded>m.totalPages)throw new Error("Invalid latest release");
+  for(const r of m.releases)if(!iso.test(r.date)||!iso.test(r.through)||!relativeFile(r.snapshot,"snapshots")||(r.additions&&!relativeFile(r.additions,"additions")))throw new Error("Invalid dated release path");
+  $("releaseDate").textContent=formatDate(latest.date);$("through").textContent="Reflections recorded through "+formatDate(latest.through);$("entries").textContent=latest.entries.toLocaleString();$("added").textContent=latest.added==null?"—":"+"+latest.added;
+  $("since").textContent=latest.previous?"Since "+formatDate(latest.previous):"First public snapshot";$("pages").textContent=latest.pagesRecorded+" / "+m.totalPages;
+  const percent=latest.pagesRecorded/m.totalPages*100;$("percent").textContent=percent.toFixed(1)+"% of the dictionary";$("meter").setAttribute("aria-valuenow",latest.pagesRecorded);$("meter").setAttribute("aria-valuemax",m.totalPages);$("bar").style.width=percent+"%";
+  if(latest.added>0&&latest.additions){$("studyNew").href="../?journey="+latest.date+"&set=additions";$("studyNew").hidden=false;}
+  const releases=$("releases");releases.replaceChildren();
+  for(const r of m.releases){const el=make("div","release"),date=make("div"),count=make("div"),actions=make("div","actions");date.append(make("div","release-date",formatDate(r.date)),make("div","release-detail","Through "+formatDate(r.through)));count.append(make("div","release-count",r.entries.toLocaleString()+" entries"),make("div","release-detail",r.added==null?"Initial snapshot":"+"+r.added+" since prior release"));actions.append(link("Study","../?journey="+r.date,"btn plain"),link("CSV",r.snapshot,"download",true));if(r.additions&&r.added>0)actions.append(link("New CSV",r.additions,"download",true));el.append(date,count,actions);releases.append(el);}
+  const files=await Promise.all([get("latest.csv").then(r=>r.text()),latest.additions?get(latest.additions).then(r=>r.text()):Promise.resolve("term,definition\n")]);
+  all=parseCSV(files[0]);newEntries=parseCSV(files[1]);if(all.length!==latest.entries||newEntries.length!==(latest.added??0))throw new Error("Vocabulary count does not match manifest");
+  if(!newEntries.length)current="all";$("new").disabled=!newEntries.length;$("search").placeholder="Search "+all.length.toLocaleString()+" study entries";loaded=true;renderWords();
+ }catch(e){$("error").textContent="The collection could not be loaded. Refresh the page or download the latest CSV directly. "+e.message;$("error").hidden=false;$("resultsStatus").textContent="Collection unavailable.";console.error(e);}
+}
+init();
+</script>
+</body>
+</html>
