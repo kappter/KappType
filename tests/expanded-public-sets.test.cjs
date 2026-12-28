@@ -6,7 +6,7 @@ const vm = require('node:vm');
 const root = path.join(__dirname, '..', 'KappSight');
 const E = require(path.join(root, 'assets', 'embedded.js'));
 test('all four bundled public sets load in the homepage and parse cleanly', () => {
-  const sources = ['public-sets.js', 'public-drafting-tools.js', 'public-vex-robotics.js'];
+  const sources = ['public-sets.js', 'public-computer-hardware.js', 'public-drafting-tools.js', 'public-vex-robotics.js'];
   const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const ctx = vm.createContext({ window: {} });
   let previous = -1;
@@ -19,15 +19,10 @@ test('all four bundled public sets load in the homepage and parse cleanly', () =
   assert.ok(index.indexOf('assets/setup.js') > previous);
   const sets = ctx.window.KAPPSIGHT_PUBLIC_SETS;
   assert.equal(sets.length, 4);
-  const expected = { 'studio-equipment': 16, 'computer-hardware': 8, 'drafting-tools': 30, 'vex-robotics': 30 };
+  const expected = { 'studio-equipment': 30, 'computer-hardware': 30, 'drafting-tools': 30, 'vex-robotics': 30 };
   for (const set of sets) {
     assert.equal(set.count, expected[set.id]);
     assert.equal(typeof set.description, 'string');
-    if (set.id === 'computer-hardware') {
-      assert.equal(set.demo, true);
-      delete expected[set.id];
-      continue;
-    }
     const result = E.parse(set.csvText);
     assert.equal(result.errors.length, 0, set.id);
     assert.equal(result.warnings.length, 0, set.id);

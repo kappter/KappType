@@ -18,7 +18,7 @@ async function main(){
  const document={body:{appendChild() {},classList:{toggle(){}}},querySelector(q){return map[q]||null},querySelectorAll(){return []},createElement(){return {click(){downloads.push({name:this.download,blob:urls.get(this.href)})},remove(){}}}};
  const ctx=vm.createContext({console,document,URL,Image,Blob,Uint8Array,TextEncoder,DataView,atob,performance:{now:()=>1000},setTimeout(fn){fn();return 1},clearTimeout(){},setInterval:()=>1,clearInterval(){},addEventListener(){},removeEventListener(){},cancelAnimationFrame(){},scrollTo(){}});
  ctx.window=ctx;
- for(const f of ['core.js','focus.js','embedded.js','public-sets.js','demo-data.js','shared.js','setup.js','session.js','results.js'])vm.runInContext(read(f),ctx,{filename:f});
+ for(const f of ['core.js','focus.js','embedded.js','public-sets.js','public-computer-hardware.js','demo-data.js','shared.js','setup.js','session.js','results.js'])vm.runInContext(read(f),ctx,{filename:f});
  const KS=ctx.KS,state=KS.state;
  KS.setScreen=name=>{state.screen=name;if(name==='play')KS.renderPlay();if(name==='setup')KS.renderSetup()};
  KS.toast=()=>{};
@@ -55,7 +55,7 @@ async function main(){
  let release;const task=KS.importFocusCsv({size:fixture.length,text:()=>new Promise(r=>{release=r})});
  KS.clearDataset();release(fixture);await task;assert.equal(state.dataset,null);assert.equal(state.focusReport,null);
  await KS.loadPublicSet('studio-equipment');
- assert.equal(state.dataset.answers.length,16);
+ assert.equal(state.dataset.answers.length,30);
  assert.equal(state.dataset.publicId,'studio-equipment');
  assert.equal(state.settings.mode,'choice'); assert.equal(state.settings.answerMode,'full');
  assert(html.includes('Public photo sets'));assert(html.includes('?set=studio-equipment'));assert(html.includes('Create a set with AI'));
@@ -69,11 +69,11 @@ async function main(){
  type('Video camera');enter();assert.equal(state.session.stats[studio.id].mastered,true);enter();
  assert.equal(state.lastReport.session.mastery.count,1);
  KS.setScreen('setup'); await KS.loadPublicSet('computer-hardware');
- assert.equal(state.dataset.answers.length,8);assert.equal(state.dataset.publicId,'computer-hardware');
+ assert.equal(state.dataset.answers.length,30);assert.equal(state.dataset.publicId,'computer-hardware');
  KS.downloadPublicSet('computer-hardware');assert.equal(downloads.length,2);
  const hardwareCsv=await downloads[1].blob.text();
  KS.clearDataset();await KS.importEmbeddedCsv({size:hardwareCsv.length,name:'Public hardware.csv',text:async()=>hardwareCsv});
- assert.equal(state.dataset.answers.length,8);assert.equal(state.dataset.publicId,null);
+ assert.equal(state.dataset.answers.length,30);assert.equal(state.dataset.publicId,null);
  assert.equal(state.focusReport,null);
  assert.equal(KS.loadPublicSet('https://example.invalid/private.csv'),false);
  console.log('PASS: actual app simulated-DOM public sets, CSV download and local reimport, progressive hint advances, assisted mastery repeat and reset, and preserved Focus behavior.');
