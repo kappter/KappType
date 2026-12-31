@@ -1,0 +1,16 @@
+/* KappSight's instrument visual language for the legacy typing engine.
+   Alternate game themes remain available. */
+body{font-family:"Instrument Sans",system-ui,sans-serif}
+body.natural-light{--background:#f1ece2;--text:#17212c;--panel-bg:#fffdf8;--header-bg:#101a27;--canvas-bg:#f9f5ec;--input-bg:#fffdf8;--key-bg:#eee8dc;--neon-cyan:#315bea;--neon-purple:#254fd8;--shadow:rgba(23,33,44,.10);--canvas-text:#17212c}
+body.natural-dark{--background:#0b121b;--text:#f5efe4;--panel-bg:#131d2a;--header-bg:#101a27;--canvas-bg:#0e1622;--input-bg:#182432;--key-bg:#223247;--neon-cyan:#7792ff;--neon-purple:#a2b4ff;--canvas-text:#f5efe4}
+body header{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px max(24px,calc((100vw - 1160px)/2));color:#f5efe4;background:#101a27;text-align:left}
+.app-title{font-size:24px;color:#f5efe4;text-shadow:none;white-space:nowrap;letter-spacing:-.5px}
+.app-title span{margin-left:10px;font-size:13px;color:#aebccc;font-weight:500}
+#settings{box-sizing:border-box;max-width:680px;padding:28px;border:1px solid rgba(125,135,145,.23);border-radius:18px;box-shadow:0 16px 40px -32px var(--shadow)}
+#settings input,#settings select{box-sizing:border-box;font:inherit;border-radius:9px;border:1px solid rgba(125,135,145,.45);padding:10px 12px}
+#startButton,#clear-incoming-study{border-radius:10px;padding:11px 16px;font:600 15px "Instrument Sans",system-ui,sans-serif}
+body.natural-light #startButton{color:#fff}
+#gameCanvas{max-width:100%;height:auto;border-width:1px;border-radius:14px;box-shadow:none}
+#incoming-study{padding:12px;background:var(--key-bg);border-radius:10px;line-height:1.5}
+.study-links button:disabled{opacity:.6}
+@media(max-width:560px){#settings{padding:18px}.app-title span{display:none}body header{padding:14px 16px}.study-links{gap:6px}}

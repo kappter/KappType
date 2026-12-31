@@ -344,6 +344,18 @@
         context.textContent = 'Study setup';
       }
     }
+    var studyLink = $('#study-workspace-link');
+    if (studyLink) {
+      var publicId = state.dataset && !state.dataset.errors.length && state.dataset.publicId;
+      studyLink.href = publicId ? '../learn/?set=' + encodeURIComponent(publicId) : '../learn/';
+      studyLink.onclick = function(event) {
+        if (state.dataset && !state.dataset.publicId && !window.confirm('This private photo session stays in KappSight. Leave it and open the workspace without transferring any names or photos?')) event.preventDefault();
+      };
+    }
+    var typingLink = $('#study-typing-link');
+    if (typingLink) typingLink.onclick = function(event) {
+      if (state.dataset && !window.confirm('Leave the current photo session? Open it via Workspace first to carry a public collection into typing practice.')) event.preventDefault();
+    };
     var clearBtn = $('#clearBtn');
     if (clearBtn) clearBtn.disabled = !(state.dataset || state.lastReport || state.session || state.importing);
     var titles = { setup: 'KappSight — Offline photo study', play: 'KappSight — ' + (state.session ? modeLabel(state.session.mode) : 'Session'), results: 'KappSight — Session report' };

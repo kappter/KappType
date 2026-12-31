@@ -72,6 +72,66 @@ document.addEventListener('DOMContentLoaded', () => {
   let gameActive = false;
   let vocabData = [];
   let amalgamateVocab = [];
+  let incomingStudy = null;
+  let activeStudyLabel = '';
+  const bridge = window.KappStudyBridge;
+  const studyStatus = document.getElementById('incoming-study');
+  const clearIncoming = document.getElementById('clear-incoming-study');
+  const studyControls = [vocabSelect, amalgamateSelect, customVocabInput, amalgamateVocabInput];
+  try {
+    if (new URLSearchParams(location.search).get('study') === '1') {
+      incomingStudy = bridge.read('typing');
+      if (!incomingStudy || !incomingStudy.rows.every(row => row.definition)) throw new Error('No complete typing collection arrived. Open it again from the workspace.');
+      studyStatus.textContent = 'Active workspace collection: ' + incomingStudy.label + ' · ' + incomingStudy.rows.length + ' terms';
+      studyStatus.hidden = false;
+      clearIncoming.hidden = false;
+      studyControls.forEach(el => el.disabled = true);
+    }
+  } catch (err) {
+    incomingStudy = null;
+    studyStatus.hidden = false;
+    studyStatus.textContent = err.message;
+  }
+  clearIncoming.addEventListener('click', () => {
+    incomingStudy = null;
+    studyStatus.hidden = true;
+    clearIncoming.hidden = true;
+    studyControls.forEach(el => el.disabled = false);
+  });
+  async function exactStudyRows(file, url, fallback) {
+    if (!file && !url) return fallback;
+    const raw = file ? await file.text() : await fetch(url).then(r => {
+      if (!r.ok) throw new Error('Could not load the selected vocabulary. Try again.');
+      return r.text();
+    });
+    const parsed = Papa.parse(raw, {header:true, skipEmptyLines:true});
+    if (parsed.errors.length) throw new Error('The selected CSV could not be parsed.');
+    const rows = normalizeVocabRows(parsed.data);
+    if (!rows.length) throw new Error('No valid term and definition rows were found.');
+    return rows;
+  }
+  function selectedLabel() {
+    const name = (file, select, fallback) => file?.name.replace(/\.csv$/i,'') || (select.value ? select.selectedOptions[0]?.textContent : fallback);
+    return [name(customVocabInput.files[0], vocabSelect, 'Default vocabulary'), name(amalgamateVocabInput.files[0], amalgamateSelect, '')].filter(Boolean).join(' + ');
+  }
+  document.getElementById('open-study-workspace').addEventListener('click', async e => {
+    const btn = e.currentTarget;
+    btn.disabled = true;
+    try {
+      let set;
+      if (incomingStudy) set = incomingStudy;
+      else if (sessionStartTime && vocabData.length + amalgamateVocab.length) set = bridge.collection(activeStudyLabel || 'Active KappType collection', [...vocabData, ...amalgamateVocab]);
+      else {
+        const primary = await exactStudyRows(customVocabInput.files[0], vocabSelect.value, defaultVocabData);
+        const secondary = await exactStudyRows(amalgamateVocabInput.files[0], amalgamateSelect.value, []);
+        set = bridge.collection(selectedLabel(), [...primary, ...secondary]);
+      }
+      if (set.publicId) { location.href = 'learn/?set=' + encodeURIComponent(set.publicId); return; }
+      if (!confirm('Open non-sensitive study terms in the learning workspace? Do not transfer student rosters. Only text will move between apps in this tab.')) return;
+      bridge.store('workspace', set);
+      location.href = 'learn/?study=1';
+    } catch(err) { alert(err.message); } finally { btn.disabled = false; }
+  });
   let promptType = 'definition';
   let caseSensitive = false;
   let randomizeTerms = true;
@@ -255,6 +315,11 @@ document.addEventListener('DOMContentLoaded', () => {
     console.log(`Starting with ${lives} lives`);
 
     try {
+      activeStudyLabel = incomingStudy?.label || selectedLabel();
+      if (incomingStudy) {
+        vocabData = incomingStudy.rows.map(row => ({Term:row.term, Definition:row.definition, Hint:row.hint}));
+        amalgamateVocab = [];
+      } else {
       if (customVocabFile) {
         vocabData = await loadCustomVocab(customVocabFile);
         vocabUrl = null;
@@ -296,6 +361,7 @@ document.addEventListener('DOMContentLoaded', () => {
         console.log('No amalgamate vocab selected');
       }
 
+      }
       if (vocabData.length === 0 && amalgamateVocab.length === 0) {
         console.warn('No valid vocabulary loaded, using default');
         vocabData = [...defaultVocabData];
@@ -352,6 +418,8 @@ document.addEventListener('DOMContentLoaded', () => {
       console.log('Game loop started');
     } catch (error) {
       console.error('Error in startGame:', error.message);
+      activeStudyLabel = 'Default vocabulary';
+      if (incomingStudy) { alert('Could not start this collection: ' + error.message); return; }
       alert(`Failed to start game: ${error.message}. Using default vocabulary.`);
       vocabData = [...defaultVocabData];
       amalgamateVocab = [];
