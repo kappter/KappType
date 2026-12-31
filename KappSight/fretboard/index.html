@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Randomized guitar root and mode identification using frets zero through five. Offline, no accounts or tracking.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' file:; style-src 'self' file:; img-src 'self' data: file:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>KappSight — Root + Mode Lab</title>
+  <link rel="stylesheet" href="mode-lab.css?v=1">
+</head>
+<body>
+<header>
+  <a href="../" class="back">← KappSight</a>
+  <span class="offline">Local only · no audio</span>
+</header>
+<main>
+  <section class="intro">
+    <p class="eyebrow">KAPPSIGHT / MUSIC THEORY</p>
+    <h1>Root + Mode Lab</h1>
+    <p>Spot the tonic, then identify the mode. View the same randomized scale on the open strings and first five guitar frets or on a piano roll.</p>
+  </section>
+  <section class="panel settings" aria-labelledby="settings-title">
+    <h2 id="settings-title">Practice settings</h2>
+    <div class="settings-grid">
+      <label>Tuning<select id="tuning"><option value="dropD">Drop D (D A D G B E)</option><option value="standard">Standard (E A D G B E)</option></select></label>
+      <label>Pitch collection<select id="family"><option value="g">G family · 7 relative modes</option><option value="all">All roots · 84 modes</option></select></label>
+    </div>
+    <p class="muted">Changing either setting starts a fresh session.</p>
+  </section>
+  <section class="panel" aria-labelledby="board-title">
+    <div class="board-head"><h2 id="board-title">Question <span id="question-number">1</span></h2><span id="score" class="score" aria-live="polite">0 / 0 correct</span></div>
+    <div class="view-switch" role="group" aria-label="Visualization"><button id="view-guitar" type="button" aria-pressed="true">Guitar</button><button id="view-piano" type="button" aria-pressed="false">Piano roll</button></div>
+    <div id="board" class="fretboard" role="table" aria-label="Guitar fretboard, highest string first"></div>
+    <div class="legend"><span><i class="dot tonic"></i> Tonic / root</span><span><i class="dot scale"></i> Other scale tones</span><span id="view-legend">Open string = fret 0</span></div>
+    <p class="muted" id="partial-score">Roots: 0 / 0 · Modes: 0 / 0</p>
+  </section>
+  <section class="panel quiz" aria-label="Answer">
+    <h2>1. Choose the root</h2>
+    <div id="root-options" class="options" role="group" aria-label="Root choices"></div>
+    <h2>2. Choose the mode</h2>
+    <div id="mode-options" class="options" role="group" aria-label="Mode choices"></div>
+    <p class="feedback" id="feedback" role="status" aria-live="polite">Choose one root and one mode, then check.</p>
+    <div class="actions">
+      <button id="check" type="button" disabled>Check answer</button>
+      <button id="next" type="button" hidden>Next question →</button>
+      <button id="reset" type="button" class="secondary">Reset session</button>
+    </div>
+  </section>
+  <p class="links"><a href="../?set=music-theory">Piano root + mode cards</a> · <a href="../?set=music-theory-fundamentals">Theory fundamentals</a></p>
+</main>
+<noscript>Enable JavaScript to start a local practice session.</noscript>
+<script src="mode-lab-core.js?v=1"></script>
+<script src="mode-lab-ui.js?v=1"></script>
+</body></html>

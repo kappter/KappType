@@ -5,8 +5,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 const root = path.join(__dirname, '..', 'KappSight');
 const E = require(path.join(root, 'assets', 'embedded.js'));
-test('all four bundled public sets load in the homepage and parse cleanly', () => {
-  const sources = ['public-sets.js', 'public-computer-hardware.js', 'public-drafting-tools.js', 'public-vex-robotics.js'];
+test('all six bundled public sets load in the homepage and parse cleanly', () => {
+  const sources = ['public-sets.js', 'public-computer-hardware.js', 'public-drafting-tools.js', 'public-vex-robotics.js', 'public-music-theory.js'];
   const index = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const ctx = vm.createContext({ window: {} });
   let previous = -1;
@@ -18,8 +18,8 @@ test('all four bundled public sets load in the homepage and parse cleanly', () =
   }
   assert.ok(index.indexOf('assets/setup.js') > previous);
   const sets = ctx.window.KAPPSIGHT_PUBLIC_SETS;
-  assert.equal(sets.length, 4);
-  const expected = { 'studio-equipment': 30, 'computer-hardware': 30, 'drafting-tools': 30, 'vex-robotics': 30 };
+  assert.equal(sets.length, 6);
+  const expected = { 'studio-equipment': 30, 'computer-hardware': 30, 'drafting-tools': 30, 'vex-robotics': 30, 'music-theory': 30, 'music-theory-fundamentals': 30 };
   for (const set of sets) {
     assert.equal(set.count, expected[set.id]);
     assert.equal(typeof set.description, 'string');
