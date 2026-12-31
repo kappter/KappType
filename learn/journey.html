@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>KappStudy · The learning journey</title>
+  <link rel="stylesheet" href="suite.css"><link rel="stylesheet" href="journey.css">
+</head>
+<body class="study-home">
+<header class="study-bar"><a class="study-brand" href="./">KappStudy <span>Learning journey</span></a><nav aria-label="Study apps"><a href="./">Open workspace</a></nav></header>
+<main class="journey-main">
+  <div class="journey-title"><h1>One concept. Four encounters.</h1><p>Start with an agreed collection. Move from recognition to discovery, then prepare for an assessment.</p></div>
+  <section class="journey" aria-label="Animated learning journey">
+    <nav class="journey-track" aria-label="Journey stages">
+      <button data-scene="0" aria-current="step"><span>Collection</span><small>Agree</small></button>
+      <button data-scene="1"><span>01 · KappSight</span><small>Recognize</small></button>
+      <button data-scene="2"><span>02 · KappType</span><small>Practice</small></button>
+      <button data-scene="3"><span>03 · Quiz cards</span><small>Recall</small></button>
+      <button data-scene="4"><span>04 · Amalgamator</span><small>Discover</small></button>
+      <button data-scene="5"><span>Assessment</span><small>Apply</small></button>
+    </nav>
+    <div class="journey-stage" id="journey-stage" tabindex="0">
+      <article class="scene is-active" data-index="0">
+        <div class="scene-copy"><p class="scene-label">Before the four phases</p><h2>Agree on what matters.</h2><p>Teacher and learners choose the vocabulary and concepts for a unit. Every study mode uses the same agreed set.</p></div>
+        <div class="stage-visual collection-visual">
+          <div class="bank-head"><small>EXAMPLE · ROBOTICS</small><strong>Motion &amp; mechanisms</strong><span>5 study concepts</span></div>
+          <ul class="bank-list"><li class="focus-term">Gear <span>✓</span></li><li>Torque <span>✓</span></li><li>Gear ratio <span>✓</span></li><li>Axle <span>✓</span></li><li>Friction <span>✓</span></li></ul>
+        </div>
+      </article>
+      <article class="scene" data-index="1" hidden>
+        <div class="scene-copy"><p class="scene-label">01 · KappSight</p><h2>Recognize it.</h2><p>See a gear, a diagram, or a real-world example. Identify the concept by its visual characteristics.</p></div>
+        <div class="stage-visual sight-visual"><div class="prompt-label">Identify this component</div><div class="gear-image" aria-label="Diagram of a toothed gear" role="img"><div class="gear"><i></i><i></i><i></i><i></i><i></i><i></i><div class="gear-hub"></div></div></div><div class="mock-options"><span>Axle</span><span class="correct-choice">Gear <b>✓</b></span><span>Pulley</span></div></div>
+      </article>
+      <article class="scene" data-index="2" hidden>
+        <div class="scene-copy"><p class="scene-label">02 · KappType</p><h2>Practice its language.</h2><p>Read the definition. Type the term. Reinforce the connection between the idea and its precise name.</p></div>
+        <div class="stage-visual typing-visual"><p class="prompt-label">Read and type the term</p><div class="definition">A toothed wheel that meshes with another toothed part to transmit motion.</div><div class="mock-input"><span class="word-typing">Gear</span><span class="cursor" aria-hidden="true"></span><span class="type-check">✓</span></div><div class="keyboard"><span>G</span><span>E</span><span>A</span><span>R</span></div></div>
+      </article>
+      <article class="scene" data-index="3" hidden>
+        <div class="scene-copy"><p class="scene-label">03 · Quiz cards</p><h2>Recall without the picture.</h2><p>Retrieve the idea from a clue. Distinguish it from nearby concepts and learn from feedback.</p></div>
+        <div class="stage-visual quiz-visual"><p class="prompt-label">Which component transfers motion through meshing teeth?</p><div class="quiz-answers"><span>Axle</span><span>Friction</span><span class="correct-choice">Gear <b>✓</b></span><span>Torque</span></div><div class="quiz-feedback">Correct · A gear transmits rotational motion through meshing teeth.</div></div>
+      </article>
+      <article class="scene" data-index="4" hidden>
+        <div class="scene-copy"><p class="scene-label">04 · Amalgamator</p><h2>Discover relationships.</h2><p>Pair the gear with torque, another concept from the same agreed collection. Explain how they influence one another.</p></div>
+        <div class="stage-visual connect-visual"><div class="orbit-pair"><div class="concept-orb">Gear</div><span class="connection-line">↔</span><div class="concept-orb second">Torque</div></div><div class="relationship"><strong>What happens when gear ratio changes?</strong><p>A reduction gear train trades rotational speed for increased output torque, allowing for losses.</p></div></div>
+      </article>
+      <article class="scene" data-index="5" hidden>
+        <div class="scene-copy"><p class="scene-label">After the four phases</p><h2>Now apply what you know.</h2><p>The teacher assesses understanding, not just memorization. Which gear arrangement would help a robot climb an incline, and why?</p></div>
+        <div class="stage-visual assessment-visual"><div class="prompt-label">Learning journey</div><ul class="completion-list"><li><span>✓</span>Recognize</li><li><span>✓</span>Practice</li><li><span>✓</span>Recall</li><li><span>✓</span>Discover</li></ul><div class="assessment-ready">Assessment comes next <span>→</span></div><small>Illustrative journey, not a recorded student result.</small></div>
+      </article>
+    </div>
+    <div class="journey-controls">
+      <button id="play" class="study-button" type="button">Play walkthrough</button>
+      <button id="previous-scene" class="study-button outlined" type="button" disabled>Previous</button>
+      <button id="next-scene" class="study-button outlined" type="button">Next</button>
+      <span id="journey-counter" aria-live="polite">Collection · 1 of 6</span>
+    </div>
+    <div class="journey-timeline" aria-hidden="true"><div id="journey-progress"></div></div>
+  </section>
+  <div class="journey-outro"><p>The animated sequence illustrates the proposed course pathway. The current workspace offers the four learning modes; required phase completion and formal assessments are future course features.</p><a class="study-button" href="./">Explore the learning workspace</a></div>
+</main>
+<script src="journey.js"></script>
+</body></html>
