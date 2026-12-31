@@ -175,6 +175,7 @@
     var sets = typeof KS.publicSets === 'function' ? KS.publicSets() : [];
     return '<div class="public-library"><h3>Public photo sets</h3><p class="setting-help">Share these curated sets by link. Imported class rosters and private files are never published.</p>' +
       '<p class="setting-help"><strong><a href="fretboard/">Root + Mode Lab</a></strong> · Practice fresh randomized modes using guitar frets 0–5 or a piano roll.</p>' +
+      '<p class="setting-help"><strong><a href="chords/">Chord Lab</a></strong> · Generate guitar and piano chords, identify roots, qualities and inversions.</p>' +
       '<div class="public-set-list">' + sets.map(function(set) {
         return '<div class="public-set"><div><a href="?set=' + encodeURIComponent(set.id) + '" target="_blank" rel="noopener">' + esc(set.label) + '</a><small>' + esc(set.count + ' images · ' + set.description) + '</small></div><button class="btn btn-ghost btn-sm" type="button" data-action="load-public" data-set-id="' + esc(set.id) + '">Study</button><button class="btn btn-ghost btn-sm" type="button" data-action="download-set" data-set-id="' + esc(set.id) + '">CSV</button></div>';
       }).join('') + '</div>' +
