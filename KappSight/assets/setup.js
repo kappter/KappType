@@ -125,6 +125,7 @@
       '</div>' +
       '<div class="dataset-actions">' +
         '<button type="button" class="btn btn-ghost btn-sm" data-action="' + (dataset.mode === 'embedded' ? 'choose-embedded' : dataset.mode === 'focus' ? 'choose-focus' : 'choose-folder') + '">' + icon('folder', 'icon--sm') + (dataset.mode === 'embedded' || dataset.mode === 'focus' ? 'Choose another CSV' : 'Choose another folder') + '</button>' +
+        (dataset.publicId && ready ? '<a class="btn btn-ghost btn-sm" href="../learn/?set=' + encodeURIComponent(dataset.publicId) + '">Study this collection</a>' : '') +
         (dataset.publicId ? '<button type="button" class="btn btn-ghost btn-sm" data-action="download-set" data-set-id="' + esc(dataset.publicId) + '">Download CSV</button>' : '') +
         '<button type="button" class="btn btn-ghost btn-sm" data-action="load-demo">' + icon('rotate', 'icon--sm') + 'Use synthetic demo</button>' +
         '<span class="spacer"></span>' +

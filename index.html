@@ -45,15 +45,19 @@
   <title>KappType</title>
   <link rel="icon" type="image/x-icon" href="/yearbook-staff-app/favicon.ico">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="learn/suite.css">
+  <link rel="stylesheet" href="learn/typing.css">
 </head>
 <body class="natural-light">
   <header>
-    <h1 class="app-title">KappType</h1>
-    <nav class="suite-links" aria-label="KappType suite"><a href="kappstudy/">KappStudy</a><a href="KappSight/">KappSight</a><a href="kappstudy/dictionary-journey/">Dictionary Journey</a></nav>
+    <h1 class="app-title">KappType <span>Typing &amp; reading</span></h1>
+    <nav class="study-links" aria-label="KappStudy suite"><a href="learn/">Learning workspace</a><a href="KappSight/">KappSight</a><a href="kappstudy/">Classic KappStudy</a><button type="button" id="open-study-workspace">Study this collection</button></nav>
   </header>
 
   <div id="settings">
     <h2>Game Settings</h2>
+    <p id="incoming-study" role="status" hidden></p>
+    <button id="clear-incoming-study" type="button" hidden>Use a different set</button>
     <label for="vocabSelect">Vocabulary Set:</label>
     <select id="vocabSelect"></select>
     <label for="amalgamateSelect">Amalgamate Set:</label>
@@ -217,6 +221,7 @@
   </footer>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
-  <script type="module" src="main.js?v=20261228-hints"></script>
+  <script src="learn/bridge.js"></script>
+  <script type="module" src="main.js?v=20261231-suite"></script>
 </body>
 </html>

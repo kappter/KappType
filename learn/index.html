@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>KappStudy · Learning workspace</title>
+<link rel="stylesheet" href="suite.css">
+</head>
+<body class="study-home">
+<header class="study-bar"><a class="study-brand" href="./">KappStudy <span>Learning workspace</span></a><nav aria-label="Study apps"><a href="../KappSight/">KappSight</a><a href="../">KappType</a><a href="../kappstudy/">Classic KappStudy</a></nav></header>
+<main class="study-main">
+<div class="study-intro"><h1>One collection. Four ways to learn.</h1><p>Recognize, read, recall, and connect ideas without rebuilding your study set.</p><a class="study-button outlined" href="journey.html">Watch the learning journey</a></div>
+<section class="collection-panel" aria-labelledby="collection-heading">
+  <div><h2 id="collection-heading">Active collection</h2><p id="collection-summary" aria-live="polite">Choose a study set to get started.</p></div>
+  <div class="collection-controls"><label for="set-select">Public study sets</label><select id="set-select"><option value="">Choose a public set</option></select><label class="study-button outlined file-button" for="csv">Import text CSV</label><input id="csv" type="file" accept=".csv,text/csv"></div>
+</section>
+<p id="notice" class="notice" role="status" hidden></p>
+<section class="mode-grid" aria-label="Learning modes">
+  <article class="mode-card"><span class="mode-icon" aria-hidden="true">◉</span><h2>Visual learning</h2><p>Recognize images, diagrams and technical objects in KappSight.</p><button class="study-button" id="visual">Open KappSight</button><small id="visual-note"></small></article>
+  <article class="mode-card"><span class="mode-icon" aria-hidden="true">Aa</span><h2>Type &amp; read</h2><p>Read each definition and practice typing its term. Build fluency at your own pace.</p><button class="study-button" id="type">Start practice</button><button class="study-button outlined" id="game">Open KappType game</button></article>
+  <article class="mode-card"><span class="mode-icon" aria-hidden="true">▤</span><h2>Quiz cards</h2><p>Recall a term from its definition, then check your understanding.</p><button class="study-button" id="quiz">Start quiz</button><small id="quiz-note"></small></article>
+  <article class="mode-card accent-card"><span class="mode-icon" aria-hidden="true">↔</span><h2>Amalgamate</h2><p>Load this collection into Amalgamator, target both orbs, and explore unexpected relationships.</p><button class="study-button" id="amalgamate">Amalgamate this set</button><small>Personal local universe · text only</small></article>
+</section>
+<section class="practice-panel" id="practice" hidden aria-labelledby="practice-heading">
+  <div class="practice-top"><h2 id="practice-heading"></h2><span id="progress"></span><button id="close-practice" class="study-button outlined">Close</button></div>
+  <div id="question"></div><div id="responses"></div><p id="feedback" role="status"></p>
+  <div class="practice-footer"><button id="previous" class="study-button outlined">Previous</button><button id="reveal" class="study-button outlined">Reveal</button><button id="next" class="study-button">Next</button></div>
+</section>
+<div class="study-labs"><a href="../KappSight/fretboard/">Root + Mode Lab</a><a href="../KappSight/chords/">Chord Lab</a><a href="../kappstudy/dictionary-journey/">Dictionary Journey</a></div>
+<footer class="study-footer">Public sets use their existing KappSight images. Imported text stays in this tab until you deliberately open another study app. Keep student rosters and private photos in KappSight.</footer>
+</main>
+<script src="../KappSight/assets/core.js"></script>
+<script src="../KappSight/assets/demo-data.js"></script>
+<script src="../KappSight/assets/public-sets.js"></script>
+<script src="../KappSight/assets/public-computer-hardware.js"></script>
+<script src="../KappSight/assets/public-drafting-tools.js"></script>
+<script src="../KappSight/assets/public-vex-robotics.js"></script>
+<script src="../KappSight/assets/public-music-theory.js"></script>
+<script src="bridge.js"></script><script src="workspace.js"></script>
+</body></html>
